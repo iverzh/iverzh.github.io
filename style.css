@@ -1,20 +1,22 @@
 :root {
-  --bg: #ffffff;
-  --text: #1a1a1a;
-  --muted: #5a5a5a;
-  --accent: #2454ff;
-  --border: #e5e5e5;
-  --card-bg: #fafafa;
+  --bg: #f6faf8;
+  --text: #142620;
+  --muted: #4f6b5f;
+  --accent: #059669;
+  --accent-strong: #047857;
+  --border: #d7e9e1;
+  --card-bg: #eef8f3;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121212;
-    --text: #eaeaea;
-    --muted: #a0a0a0;
-    --accent: #6d93ff;
-    --border: #2a2a2a;
-    --card-bg: #1a1a1a;
+    --bg: #0c1713;
+    --text: #e6f4ee;
+    --muted: #9db8ab;
+    --accent: #34d399;
+    --accent-strong: #6ee7b7;
+    --border: #1e3830;
+    --card-bg: #122019;
   }
 }
 
@@ -42,12 +44,13 @@ a {
 }
 
 a:hover {
+  color: var(--accent-strong);
   text-decoration: underline;
 }
 
 .hero {
   padding: 64px 0 32px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--accent);
 }
 
 .hero h1 {
@@ -77,6 +80,7 @@ section {
 section h2 {
   font-size: 1.5rem;
   margin-bottom: 16px;
+  color: var(--accent-strong);
   border-bottom: 1px solid var(--border);
   padding-bottom: 8px;
 }
@@ -95,6 +99,7 @@ section h3 {
 .card {
   background: var(--card-bg);
   border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
   border-radius: 8px;
   padding: 20px;
 }
