@@ -6,6 +6,8 @@
   --accent-strong: #047857;
   --border: #d7e9e1;
   --card-bg: #eef8f3;
+  --hero-from: #064e3b;
+  --hero-to: #065f46;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -17,6 +19,8 @@
     --accent-strong: #6ee7b7;
     --border: #1e3830;
     --card-bg: #122019;
+    --hero-from: #03130e;
+    --hero-to: #064e3b;
   }
 }
 
@@ -50,7 +54,7 @@ a:hover {
 
 .hero {
   padding: 72px 0 40px;
-  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  background: linear-gradient(135deg, var(--hero-from), var(--hero-to));
   color: #ffffff;
 }
 
