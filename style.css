@@ -108,6 +108,11 @@ section h2 {
   border-left: 4px solid var(--accent);
 }
 
+.justified {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
 section h3 {
   font-size: 1.1rem;
   margin: 24px 0 8px;
