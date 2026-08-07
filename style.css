@@ -119,12 +119,18 @@ section h3 {
 }
 
 .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
   gap: 16px;
+  margin: 0 -40px;
+  padding: 4px 40px 20px;
+  scrollbar-color: var(--accent) transparent;
 }
 
 .card {
+  flex: 0 0 260px;
+  scroll-snap-align: start;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-top: 3px solid var(--accent);
