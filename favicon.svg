@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="7" fill="#064e3b"/>
-  <path d="M3 20 C 7 20, 7 12, 11 12 S 15 20, 19 20 S 23 12, 27 12 S 29 14, 29 14"
-        fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="11" cy="12" r="1.6" fill="#eafff5"/>
-  <circle cx="19" cy="20" r="1.6" fill="#eafff5"/>
+  <!-- "I" stroke, doubling as a ripple spike; tittle dot marks its peak -->
+  <path d="M8 12 L8 24" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="8" cy="7.5" r="1.8" fill="#eafff5"/>
+  <!-- "V" stroke, doubling as two ripple peaks meeting at a co-ripple center -->
+  <path d="M15 9 L21 24 L27 9" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="21" cy="24" r="1.8" fill="#eafff5"/>
 </svg>
