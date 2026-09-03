@@ -63,6 +63,38 @@ a:hover {
   color: #ffffff;
 }
 
+.hero-top {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.headshot {
+  width: 120px;
+  height: 120px;
+  flex: 0 0 120px;
+  border-radius: 14px;
+  overflow: hidden;
+  object-fit: cover;
+}
+
+.headshot-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px dashed rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.headshot-placeholder span {
+  font-size: 0.7rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
 .hero h1 {
   margin: 0 0 4px;
   font-size: 2.25rem;
