@@ -39,7 +39,7 @@ body {
 .container {
   max-width: 760px;
   margin: 0 auto;
-  padding: 0 40px;
+  padding: 0 52px;
 }
 
 a {
@@ -123,8 +123,8 @@ section h3 {
   overflow-x: auto;
   scroll-snap-type: x proximity;
   gap: 16px;
-  margin: 0 -40px;
-  padding: 4px 40px 20px;
+  margin: 0 -52px;
+  padding: 4px 52px 20px;
   scrollbar-color: var(--accent) transparent;
 }
 
