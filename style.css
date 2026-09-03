@@ -24,6 +24,11 @@
   }
 }
 
+:root {
+  /* scales smoothly between viewport widths instead of a fixed value */
+  --side-pad: clamp(20px, 6vw, 80px);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -39,7 +44,7 @@ body {
 .container {
   max-width: 760px;
   margin: 0 auto;
-  padding: 0 52px;
+  padding: 0 var(--side-pad);
 }
 
 a {
@@ -123,8 +128,8 @@ section h3 {
   overflow-x: auto;
   scroll-snap-type: x proximity;
   gap: 16px;
-  margin: 0 -52px;
-  padding: 4px 52px 20px;
+  margin: 0 calc(var(--side-pad) * -1);
+  padding: 4px var(--side-pad) 20px;
   scrollbar-color: var(--accent) transparent;
 }
 
