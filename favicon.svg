@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="7" fill="#064e3b"/>
-  <!-- single continuous, clean ripple stroke: rises like "I", dips and rises again like "V" -->
-  <path d="M8 24 L8 9 L18 24 L28 9" fill="none" stroke="#34d399" stroke-width="3"
-        stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="18" cy="24" r="1.8" fill="#eafff5"/>
+  <!-- smooth ripple squiggle: one clean sine-like wave -->
+  <path d="M4.5 16 C5.14 15.13, 7.05 11.67, 8.33 10.8 C9.61 9.93, 10.89 9.93, 12.17 10.8 C13.45 11.67, 14.72 14.27, 16 16 C17.28 17.73, 18.55 20.33, 19.83 21.2 C21.11 22.07, 22.39 22.07, 23.67 21.2 C24.95 20.33, 26.86 16.87, 27.5 16"
+        fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="10.25" cy="10.3" r="1.7" fill="#eafff5"/>
+  <circle cx="21.75" cy="21.7" r="1.7" fill="#eafff5"/>
 </svg>
