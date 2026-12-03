@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neuromodulation Targets in 3D</title>
+<meta name="description" content="Interactive 3D model comparing the RICE implant, OCD DBS, TRANSCEND SCC-DBS and TMS targets for depression on a glass brain with cortical parcels.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f11);--ink:light-dark(#111619,#e7ecee);--mute:light-dark(#566168,#9aa7ad);--rule:light-dark(#dfe4e6,#232c31);--panel:light-dark(#f4f6f7,#12181b);--stim:#ff5a36;--rec:#35b7bf;--amy:#e0a23c;--stage:#0d1215}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.lede{margin:0;color:var(--mute);max-width:68ch}
+.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.stage{position:relative;background:radial-gradient(120% 90% at 40% 35%,#1a2429 0%,var(--stage) 70%);border-radius:10px;overflow:hidden;height:min(76vh,720px);min-height:420px;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#b9c6cc;font-size:15px}
+.lbl{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.lbl i{position:absolute;left:0;top:0;height:1px;background:rgba(255,255,255,.55);transform-origin:0 0}
+.lbl em{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(13,18,21,.8)}
+.lbl span{position:absolute;white-space:nowrap;font-size:13px;font-weight:600;font-style:normal;color:#f1f5f6;padding:3px 9px;border-radius:99px;background:rgba(13,18,21,.82);border:1px solid var(--c)}
+.hint{position:absolute;right:12px;bottom:10px;font-size:13px;color:#93a3aa}
+.edge{position:absolute;font-size:13px;font-weight:600;color:#dfe8eb;background:rgba(13,18,21,.6);border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:3px 8px;pointer-events:none;white-space:nowrap}
+.edge[data-e=l]{left:10px;top:50%;transform:translateY(-50%)}
+.edge[data-e=r]{right:10px;top:50%;transform:translateY(-50%)}
+.edge[data-e=t]{left:50%;transform:translateX(-50%)}
+.edge[data-e=b]{left:50%;bottom:34px;transform:translateX(-50%)}
+.gizmo{position:absolute;left:4px;top:6px;width:200px;height:150px;pointer-events:none;overflow:visible}
+.gizmo text{font:600 13px "Instrument Sans",sans-serif;paint-order:stroke;stroke:#0d1215;stroke-width:4px}
+.gcap{position:absolute;left:14px;top:156px;font-size:13px;color:#93a3aa;pointer-events:none}
+.views{position:absolute;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:70%}
+.views button{font:500 13px/1 "Instrument Sans",sans-serif;color:#e6eef0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:8px 10px;cursor:pointer;min-height:34px}
+.views button:hover{background:rgba(255,255,255,.16)}
+.views button[aria-pressed=true]{background:#e6eef0;color:#0d1215}
+.panel{display:flex;flex-direction:column;gap:18px}
+.box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.box h2{font-size:15px;margin:0 0 10px;font-weight:600}
+.layer{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--rule);cursor:pointer;font-size:15px}
+.layer:first-of-type{border-top:0}
+.lg{border-top:1px solid var(--rule);margin-top:4px;padding-top:2px}
+.master{font-weight:600;border-top:0}
+.subs{padding-left:28px}
+.subs .layer{font-size:14px;padding:5px 0;border-top:0}
+.subs .layer input{width:16px;height:16px}
+.layer input{width:18px;height:18px;accent-color:var(--ink);margin:0;flex:none}
+.sw{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.fig b{display:block;font:800 30px/1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig span{font-size:13px;color:var(--mute);line-height:1.35;display:block;margin-top:4px}
+.row{display:flex;align-items:center;gap:10px;font-size:14px}
+.row input[type=range]{flex:1;accent-color:var(--rec)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button,.mini{font:500 14px/1 "Instrument Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:6px;padding:9px 11px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mini{padding:6px 10px;min-height:30px;font-size:13px}
+.plist{max-height:300px;overflow-y:auto;border-top:1px solid var(--rule);margin-top:10px;padding-right:4px}
+.plist h4{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:13px;font-weight:600;color:var(--mute)}
+.plist label{display:flex;align-items:center;gap:9px;padding:4px 0;font-size:14px;cursor:pointer}
+.plist input{width:16px;height:16px;margin:0;accent-color:var(--ink)}
+.tgt{font-size:13.5px;color:var(--mute);margin:10px 0 0;line-height:1.45}
+.tgt b{color:var(--ink);font-weight:600}
+.card{position:absolute;left:12px;bottom:36px;width:min(380px,calc(100% - 24px));max-height:60%;overflow-y:auto;background:rgba(13,18,21,.92);color:#e9eff1;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:12px 14px 12px}
+.card h3{display:flex;align-items:center;gap:8px;margin:0 28px 6px 0;font-size:15px}
+.card p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#c9d4d8}
+.card .x{position:absolute;right:6px;top:6px;width:30px;height:30px;border:0;background:transparent;color:#c9d4d8;font-size:18px;cursor:pointer;border-radius:6px}
+.card .x:hover{background:rgba(255,255,255,.1)}
+.refs{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.45}
+.refs li{margin-top:3px}
+.card .refs a{color:#8fd3d8}
+.plist .nm{all:unset;cursor:pointer;flex:1;min-width:0}
+.plist .nm:hover,.plist .nm:focus-visible{text-decoration:underline}
+.guide h2{font:800 clamp(26px,3vw,34px)/1.05 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.guide>p{margin:0 0 18px;color:var(--mute);max-width:70ch}
+.gsec h3{font-size:15px;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px 22px}
+.gcard h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:15px}
+.gcard p{margin:0 0 4px;font-size:14.5px;color:var(--mute)}
+.gcard .refs a{color:var(--ink)}
+@media(min-width:901px){.stage{position:sticky;top:12px}}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid var(--rule);padding-top:20px}
+.notes h3{font-size:15px;margin:0 0 6px}
+.notes p,.notes li{font-size:14.5px;color:var(--mute);margin:0}
+.notes ul{margin:0;padding-left:18px}
+.notes a{color:var(--ink)}
+.notes li{margin-bottom:4px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.stage{height:62vh;min-height:360px}.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.notes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.gizmo{left:auto;right:0;top:auto;bottom:0;width:180px;height:135px}.edge[data-e=b]{left:10px;bottom:12px;transform:none}.gcap{display:none}.panel{grid-template-columns:minmax(0,1fr)}.views{max-width:100%;left:10px;justify-content:flex-start}.hint{display:none}}
+[hidden]{display:none!important}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute);text-decoration:none}
+.back:hover{color:var(--ink);text-decoration:underline}
+</style>
+</head>
+<body>
+
+
+<div class="band">
+  <a class="back" href="../">← Ilya Verzhbinsky</a>
+  <h1>Neuromodulation targets in 3D</h1>
+  <p class="lede">An interactive sketch of where implanted and noninvasive depression and OCD neuromodulation act. The RICE layer shows a wireless 4-channel implant in a 2 mm burr hole over left DLPFC: a subdural strip delivers iTBS and a depth electrode records. Here the depth electrode is drawn to sgACC as an illustrative target. The model compares it with typical OCD DBS, the TRANSCEND SCC-DBS trial, and common TMS targets.</p>
+
+  <div class="grid">
+    <div class="stage" id="stage">
+      <div class="load" id="load">Loading brain surface…</div>
+      <div class="views" id="views">
+        <button data-v="oblique" aria-pressed="true">Oblique</button>
+        <button data-v="lateral">Left lateral</button>
+        <button data-v="front">Anterior</button>
+        <button data-v="top">Superior</button>
+        <button data-v="medial">Medial cut</button>
+      </div>
+      <div class="card" id="card" hidden><button class="x" id="cardx" aria-label="Close">×</button><div id="cardb"></div></div>
+      <svg class="gizmo" id="gizmo" viewBox="-100 -75 200 150" aria-label="Orientation axes"></svg>
+      <div class="gcap">Medial and lateral refer to the left hemisphere</div>
+      <div class="edge" data-e="l" hidden></div><div class="edge" data-e="r" hidden></div><div class="edge" data-e="t" hidden></div><div class="edge" data-e="b" hidden></div>
+      <div class="hint">Drag to rotate, scroll to zoom, click a parcel</div>
+    </div>
+
+    <div class="panel">
+      <div class="box">
+        <h2>Layers</h2>
+        <label class="layer"><input type="checkbox" id="L-brain" checked><span class="sw" style="--c:#c9d4d8"></span>Brain surface (glass)</label>
+        <div class="lg">
+          <label class="layer master"><input type="checkbox" id="M-rice" checked><span class="sw" style="--c:var(--stim)"></span>RICE implant: DLPFC iTBS, sgACC recording</label>
+          <div class="subs">
+            <label class="layer"><input type="checkbox" data-g="rTgt" data-m="rice" checked><span class="sw" style="--c:#ff8a6b"></span>Targets: DLPFC and sgACC</label>
+            <label class="layer"><input type="checkbox" data-g="strip" data-m="rice" checked><span class="sw" style="--c:var(--stim)"></span>Subdural strip, stimulating contacts</label>
+            <label class="layer"><input type="checkbox" data-g="lead" data-m="rice" checked><span class="sw" style="--c:var(--rec)"></span>Depth lead, recording contacts</label>
+            <label class="layer"><input type="checkbox" data-g="hw" data-m="rice" checked><span class="sw" style="--c:#aab4b8"></span>Ti capsule, burr hole, scalp coil</label>
+            <label class="layer"><input type="checkbox" data-g="net" data-m="rice" checked><span class="sw" style="--c:#8fd3d8"></span>DLPFC–sgACC link, iTBS pulses</label>
+            <label class="layer"><input type="checkbox" data-g="amy" data-m="rice" checked><span class="sw" style="--c:var(--amy)"></span>Amygdala, alternative path</label>
+          </div>
+        </div>
+        <div class="lg">
+          <label class="layer master"><input type="checkbox" id="M-dbs"><span class="sw" style="--c:#e07ad8"></span>Typical OCD DBS: bilateral VC/VS</label>
+          <div class="subs">
+            <label class="layer"><input type="checkbox" data-g="dTgt" data-m="dbs"><span class="sw" style="--c:#f0a8ea"></span>Target: ventral striatum / NAc</label>
+            <label class="layer"><input type="checkbox" data-g="dLead" data-m="dbs"><span class="sw" style="--c:#8e9aa3"></span>Leads, four contacts each</label>
+            <label class="layer"><input type="checkbox" data-g="dHole" data-m="dbs"><span class="sw" style="--c:#e07ad8"></span>Burr holes</label>
+          </div>
+        </div>
+        <div class="lg">
+          <label class="layer master"><input type="checkbox" id="M-tr"><span class="sw" style="--c:#9bd65a"></span>TRANSCEND: bilateral SCC DBS for depression</label>
+          <div class="subs">
+            <label class="layer"><input type="checkbox" data-g="tTgt" data-m="tr"><span class="sw" style="--c:#9bd65a"></span>Target: subcallosal cingulate white matter</label>
+            <label class="layer"><input type="checkbox" data-g="tTract" data-m="tr"><span class="sw" style="--c:#5fcf9e"></span>Four-bundle blueprint (schematic)</label>
+            <label class="layer"><input type="checkbox" data-g="tLead" data-m="tr"><span class="sw" style="--c:#8e9aa3"></span>Directional leads, 8 contacts each</label>
+            <label class="layer"><input type="checkbox" data-g="tHole" data-m="tr"><span class="sw" style="--c:#7fbf3f"></span>Burr holes</label>
+          </div>
+        </div>
+        <div class="lg">
+          <label class="layer master"><input type="checkbox" id="M-tms"><span class="sw" style="--c:#7aa2ff"></span>TMS for depression: three DLPFC targets</label>
+          <div class="subs">
+            <label class="layer"><input type="checkbox" data-g="m5" data-m="tms"><span class="sw" style="--c:#c9d2d8"></span>5-cm rule (average site)</label>
+            <label class="layer"><input type="checkbox" data-g="mF3" data-m="tms"><span class="sw" style="--c:#7aa2ff"></span>Beam F3</label>
+            <label class="layer"><input type="checkbox" data-g="mAC" data-m="tms"><span class="sw" style="--c:#3d6bff"></span>fMRI sgACC anticorrelation</label>
+            <label class="layer"><input type="checkbox" data-g="mCoil" data-m="tms"><span class="sw" style="--c:#c98b4a"></span>Figure-8 coil over the anticorrelation site</label>
+            <label class="layer"><input type="checkbox" data-g="mEcx" data-m="tms"><span class="sw" style="--c:#4d7dff"></span>Cortex at ≥ half-max E-field (est.)</label>
+            <label class="layer"><input type="checkbox" data-g="mEvol" data-m="tms"><span class="sw" style="--c:#9fb8ff"></span>Half-max E-field volume (est.)</label>
+          </div>
+        </div>
+      </div>
+      <div class="box">
+        <h2>Cortical parcels</h2>
+        <div class="seg" id="scheme">
+          <button data-s="off" aria-pressed="false">Off</button>
+          <button data-s="dk" aria-pressed="true">Desikan-Killiany, RMF split</button>
+          <button data-s="yeo" aria-pressed="false">Yeo 7 networks</button>
+        </div>
+        <div class="row"><span>Fill</span><input type="range" id="pop" min="0.1" max="1" step="0.05" value="0.5" aria-label="Parcel opacity"><button class="mini" id="pall">All</button><button class="mini" id="pnone">None</button></div>
+        <div class="plist" id="plist"></div>
+        <p class="tgt" id="tgt"></p>
+      </div>
+      <div class="box">
+        <h2>Geometry (this model)</h2>
+        <div class="figs">
+          <div class="fig"><b id="f-sg">–</b><span>Burr hole to sgACC, straight path</span></div>
+          <div class="fig"><b id="f-am">–</b><span>Burr hole to amygdala</span></div>
+          <div class="fig"><b id="f-ang">–</b><span>Angle between the two paths</span></div>
+          <div class="fig"><b>4</b><span>Channels on chip, shared stim and record</span></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="row"><span>Glass</span><input type="range" id="op" min="0.15" max="1.6" step="0.05" value="0.75" aria-label="Brain opacity"></div>
+        <label class="row" style="margin-top:10px"><input type="checkbox" id="anim" checked style="width:18px;height:18px;accent-color:var(--stim);margin:0">Animate iTBS triplets (slowed 10×)</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="band guide" id="guide">
+  <h2>Parcel guide</h2>
+  <p>What each parcel does, with one or two supporting studies. Click a parcel on the brain or a name in the list to open its entry over the model. Links go to the DOI, or to a PubMed title search where no DOI was checked.</p>
+  <div id="gbody"></div>
+</div>
+
+<div class="band">
+  <div class="notes">
+    <div>
+      <h3>From the public NIH abstract</h3>
+      <ul>
+        <li>RICE (<a href="https://reporter.nih.gov/project-details/11266683" target="_blank" rel="noopener">1R18NS145987</a>, UC San Diego) is a battery-less, wirelessly powered stimulator. Its custom chip records and stimulates on 4 channels.</li>
+        <li>The chip is sealed in a titanium capsule lodged in a 2 mm burr hole, with a receiver coil under the scalp and strip and depth electrodes in the brain.</li>
+        <li>The goal is closed-loop intracranial iTBS of DLPFC with iEEG monitoring of neuroplasticity, for treatment-resistant depression.</li>
+        <li>The aims run through benchtop and phantom testing to surgery and 30-day chronic implants in pigs. The device has not been implanted in humans.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Placed by me</h3>
+      <ul>
+        <li>The DLPFC target is the Fox 2012 anticorrelation coordinate (MNI −38, 44, 26), snapped to the pial surface.</li>
+        <li>The strip position, the depth trajectories and all hardware dimensions are my illustration, not the device specification. The sgACC depth target is Fox's seed (6, 16, −10), mirrored to the left hemisphere. The amygdala is an approximate ellipsoid at (−23, −5, −18), shown as an alternative target.</li>
+        <li>The burr hole sits 12 mm out along the local surface normal. Lengths are measured from there.</li>
+        <li>Parcels are the FreeSurfer Desikan-Killiany atlas, plus the Yeo 7 networks taken from Schaefer-100, both on fsaverage5. Both hemispheres toggle together.</li>
+        <li>OCD DBS is drawn as two leads like the Medtronic 3391 (four 3 mm contacts, 4 mm apart). They run along the ventral anterior limb of the internal capsule, with the deepest contact (pink) in ventral striatum just in front of the anterior commissure. The trajectory is about 76° from the AC–PC line and 15° lateral, entering near the coronal suture. This is the VC/VS target refined in the multicentre series (<a href="https://doi.org/10.1038/mp.2008.55" target="_blank" rel="noopener">Greenberg et al. 2010</a>). Response tracks a frontothalamic pathway through this region (<a href="https://doi.org/10.1016/j.biopsych.2018.12.019" target="_blank" rel="noopener">Baldermann et al. 2019</a>). Alternative targets are not drawn: nucleus accumbens (<a href="https://doi.org/10.1001/archgenpsychiatry.2010.122" target="_blank" rel="noopener">Denys et al. 2010</a>) and subthalamic nucleus (<a href="https://doi.org/10.1056/NEJMoa0708514" target="_blank" rel="noopener">Mallet et al. 2008</a>). The accumbens shape is an approximate ellipsoid.</li>
+        <li>TRANSCEND (<a href="https://clinicaltrials.gov/study/NCT06423430" target="_blank" rel="noopener">NCT06423430</a>) is Abbott's sham-controlled trial of bilateral subcallosal cingulate white-matter DBS with the Infinity system: about 100 patients, 25 US sites, started 2024. Public listings do not give the lead model or targeting protocol. Here each lead is drawn as a directional 1-3-3-1 lead, with the segmented levels centred on the target at about MNI (±7, 24, −9). The four bundles (forceps minor, uncinate, cingulum and frontostriatal) are hand-drawn paths following the connectome blueprint of <a href="https://doi.org/10.1016/j.biopsych.2014.03.029" target="_blank" rel="noopener">Riva-Posse et al. 2014</a> and <a href="https://doi.org/10.1038/mp.2017.59" target="_blank" rel="noopener">2018</a>. They are not tractography. In 131 patients, failing to activate the left cingulum and medial uncinate predicted weaker response (<a href="https://doi.org/10.1176/appi.ajp.20250449" target="_blank" rel="noopener">Song et al. 2026</a>).</li>
+        <li>The three TMS targets use MNI coordinates from <a href="https://doi.org/10.1016/j.biopsych.2012.04.028" target="_blank" rel="noopener">Fox et al. 2012</a>, placed on the nearest point of this surface. <b>5-cm rule</b> (−41, 16, 54) is the average site for moving 5 cm forward from the motor hotspot, as in the pivotal 10 Hz trial (<a href="https://doi.org/10.1016/j.biopsych.2007.01.018" target="_blank" rel="noopener">O'Reardon et al. 2007</a>). <b>Beam F3</b> is drawn at the EEG F3 site (−37, 26, 49), which the Beam method approximates from head measurements. <b>fMRI anticorrelation</b> is the group-level DLPFC peak most anticorrelated with sgACC (−44, 38, 34). SNT/SAINT finds each patient's own version of this spot (<a href="https://doi.org/10.1176/appi.ajp.2021.20101429" target="_blank" rel="noopener">Cole et al. 2022</a>). Across published sites, stronger sgACC anticorrelation tracked better response, and the 5-cm site was weakest. iTBS is non-inferior to 10 Hz at these targets (<a href="https://doi.org/10.1016/S0140-6736(18)30295-2" target="_blank" rel="noopener">Blumberger et al. 2018</a>).</li>
+        <li>The stimulated volume is an estimate. A 70-mm figure-8 coil is modelled as two 9-turn wings, with its windings 20 mm above the cortex over the anticorrelation site, tangent to the locally smoothed head surface. The induced field is taken as proportional to the coil's vector potential. Depth decay is calibrated so the coil's half-value depth in a spherical head matches the published 1.41 cm (<a href="https://doi.org/10.1016/j.brs.2012.02.005" target="_blank" rel="noopener">Deng et al. 2013</a>). On this template, tissue at or above half the cortical peak field covers about 25.4 cm² of the pial surface and about 10.4 cm³ of brain. That tissue reaches only about 8.0 mm below the nearest pial surface, so mostly gyral crowns and sulcal banks. Half-max is a conventional proxy: the tissue actually activated depends on intensity (for example 120% of motor threshold), on the field's direction relative to the folds, and on CSF and skull, which only a subject-specific model such as SimNIBS can capture. In the same spherical model this coil's half-value spread (S½) is about 16 cm².</li>
+        <li>Rostral middle frontal is split by HCP-MMP (Glasser 2016) area membership, with areas grouped into 8 sets. At fsaverage5 resolution, borders are approximate to within a few millimetres.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Not modelled</h3>
+      <p>Skull, ventricles, internal capsule, caudate and vessels are not shown, so this is geometry, not a safety plan. The surface is the fsaverage5 template (MNI305), not any one patient. A real trajectory needs individual MRI with vessel imaging, plus a check of clearance from the frontal horn and the internal capsule.</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const CIT={
+nachev2008:['Nachev et al. 2008','Nat Rev Neurosci','Functional role of the supplementary and pre-supplementary motor areas','10.1038/nrn2478'],
+downar2014:['Downar et al. 2014','Biol Psychiatry','Anhedonia and reward-circuit connectivity distinguish nonresponders from responders to dorsomedial prefrontal rTMS in major depression','10.1016/j.biopsych.2013.10.026'],
+paus1996:['Paus 1996','Neuropsychologia','Location and function of the human frontal eye-field: a selective review','10.1016/0028-3932(95)00134-4'],
+corbetta2002:['Corbetta & Shulman 2002','Nat Rev Neurosci','Control of goal-directed and stimulus-driven attention in the brain','10.1038/nrn755'],
+amunts1999:['Amunts et al. 1999','J Comp Neurol',"Broca's region revisited: cytoarchitecture and intersubject variability",'10.1002/(sici)1096-9861(19990920)412:2<319::aid-cne10>3.0.co;2-7'],
+aron2004:['Aron et al. 2004','Trends Cogn Sci','Inhibition and the right inferior frontal cortex','10.1016/j.tics.2004.02.010'],
+thompsonschill1997:['Thompson-Schill et al. 1997','PNAS','Role of left inferior prefrontal cortex in retrieval of semantic knowledge: a reevaluation','10.1073/pnas.94.26.14792'],
+badre2007:['Badre & Wagner 2007','Neuropsychologia','Left ventrolateral prefrontal cortex and the cognitive control of memory','10.1016/j.neuropsychologia.2007.06.015'],
+vigneau2006:['Vigneau et al. 2006','NeuroImage','Meta-analyzing left hemisphere language areas: phonology, semantics, and sentence processing',''],
+petrides2002:['Petrides & Pandya 2002','Eur J Neurosci','Comparative cytoarchitectonic analysis of the human and the macaque ventrolateral prefrontal cortex','10.1046/j.1460-9568.2001.02090.x'],
+rudebeck2014:['Rudebeck & Murray 2014','Neuron','The orbitofrontal oracle','10.1016/j.neuron.2014.10.049'],
+rao2018:['Rao et al. 2018','Curr Biol','Direct electrical stimulation of lateral orbitofrontal cortex acutely improves mood in individuals with symptoms of depression','10.1016/j.cub.2018.10.026'],
+bartra2013:['Bartra et al. 2013','NeuroImage','The valuation system: a coordinate-based meta-analysis of BOLD fMRI experiments','10.1016/j.neuroimage.2013.02.063'],
+mayberg2005:['Mayberg et al. 2005','Neuron','Deep brain stimulation for treatment-resistant depression','10.1016/j.neuron.2005.02.014'],
+penfield1937:['Penfield & Boldrey 1937','Brain','Somatic motor and sensory representation in the cerebral cortex of man as studied by electrical stimulation',''],
+rossini2015:['Rossini et al. 2015','Clin Neurophysiol','Non-invasive electrical and magnetic stimulation of the brain, spinal cord, roots and peripheral nerves: basic principles and procedures',''],
+daw2006:['Daw et al. 2006','Nature','Cortical substrates for exploratory decisions in humans','10.1038/nature04766'],
+fleming2010:['Fleming et al. 2010','Science','Relating introspective accuracy to individual differences in brain structure','10.1126/science.1191883'],
+petrides2005:['Petrides 2005','Phil Trans R Soc B','Lateral prefrontal cortex: architectonic and functional organization','10.1098/rstb.2005.1631'],
+fox2012:['Fox et al. 2012','Biol Psychiatry','Efficacy of transcranial magnetic stimulation targets for depression is related to intrinsic functional connectivity with the subgenual cingulate',''],
+champod2007:['Champod & Petrides 2007','PNAS','Dissociable roles of the posterior parietal and the prefrontal cortex in manipulation and monitoring processes','10.1073/pnas.0607101104'],
+cash2019:['Cash et al. 2019','Biol Psychiatry','Subgenual functional connectivity predicts antidepressant treatment response to transcranial magnetic stimulation: independent validation and evaluation of personalization',''],
+duncan2010:['Duncan 2010','Trends Cogn Sci','The multiple-demand (MD) system of the primate brain','10.1016/j.tics.2010.01.004'],
+assem2020:['Assem et al. 2020','Cereb Cortex','A domain-general cognitive core defined in multimodally parcellated human cortex','10.1093/cercor/bhaa023'],
+brass2005:['Brass et al. 2005','Trends Cogn Sci','The role of the inferior frontal junction area in cognitive control',''],
+glasser2016:['Glasser et al. 2016','Nature','A multi-modal parcellation of human cerebral cortex',''],
+koechlin1999:['Koechlin et al. 1999','Nature','The role of the anterior prefrontal cortex in human cognition','10.1038/20178'],
+badre2009:["Badre & D'Esposito 2009",'Nat Rev Neurosci','Is the rostro-caudal axis of the frontal lobe hierarchical?','10.1038/nrn2667'],
+amodio2006:['Amodio & Frith 2006','Nat Rev Neurosci','Meeting of minds: the medial frontal cortex and social cognition','10.1038/nrn1884'],
+ji2019:['Ji et al. 2019','NeuroImage',"Mapping the human brain's cortical-subcortical functional network organization",''],
+herwig2001:['Herwig et al. 2001','Biol Psychiatry','Transcranial magnetic stimulation in therapy studies: examination of the reliability of "standard" coil positioning by neuronavigation','10.1016/s0006-3223(01)01153-2'],
+koenigs2009:['Koenigs et al. 2009','J Neurosci','Superior parietal cortex is critical for the manipulation of information in working memory','10.1523/JNEUROSCI.3706-09.2009'],
+culham2001:['Culham & Kanwisher 2001','Curr Opin Neurobiol','Neuroimaging of cognitive functions in human parietal cortex','10.1016/s0959-4388(00)00191-4'],
+seghier2013:['Seghier 2013','Neuroscientist','The angular gyrus: multiple functions and multiple subdivisions','10.1177/1073858412440596'],
+binder2009:['Binder et al. 2009','Cereb Cortex','Where is the semantic system? A critical review and meta-analysis of 120 functional neuroimaging studies',''],
+paulesu1993:['Paulesu et al. 1993','Nature','The neural correlates of the verbal component of working memory','10.1038/362342a0'],
+corbetta2008:['Corbetta et al. 2008','Neuron','The reorienting system of the human brain: from environment to theory of mind','10.1016/j.neuron.2008.04.017'],
+kaas1979:['Kaas et al. 1979','Science','Multiple representations of the body within the primary somatosensory cortex of primates','10.1126/science.107591'],
+cavanna2006:['Cavanna & Trimble 2006','Brain','The precuneus: a review of its functional anatomy and behavioural correlates','10.1093/brain/awl004'],
+hickok2007:['Hickok & Poeppel 2007','Nat Rev Neurosci','The cortical organization of speech processing','10.1038/nrn2113'],
+hoffman2000:['Hoffman et al. 2000','Lancet','Transcranial magnetic stimulation and auditory hallucinations in schizophrenia',''],
+tootell1995:['Tootell et al. 1995','J Neurosci','Functional analysis of human MT and related visual cortical areas using magnetic resonance imaging','10.1523/JNEUROSCI.15-04-03215.1995'],
+tanaka1996:['Tanaka 1996','Annu Rev Neurosci','Inferotemporal cortex and object vision','10.1146/annurev.ne.19.030196.000545'],
+grillspector2004:['Grill-Spector & Malach 2004','Annu Rev Neurosci','The human visual cortex','10.1146/annurev.neuro.27.070203.144220'],
+allison2000:['Allison et al. 2000','Trends Cogn Sci','Social perception from visual cues: role of the STS region','10.1016/s1364-6613(00)01501-1'],
+grossman2000:['Grossman et al. 2000','J Cogn Neurosci','Brain areas involved in perception of biological motion','10.1162/089892900562417'],
+kanwisher1997:['Kanwisher et al. 1997','J Neurosci','The fusiform face area: a module in human extrastriate cortex specialized for face perception','10.1523/JNEUROSCI.17-11-04302.1997'],
+cohen2000:['Cohen et al. 2000','Brain','The visual word form area: spatial and temporal characterization of an initial stage of reading in normal subjects and posterior split-brain patients',''],
+morosan2001:['Morosan et al. 2001','NeuroImage','Human primary auditory cortex: cytoarchitectonic subdivisions and mapping into a spatial reference system',''],
+formisano2003:['Formisano et al. 2003','Neuron','Mirror-symmetric tonotopic maps in human primary auditory cortex','10.1016/s0896-6273(03)00669-x'],
+jacobs2013:['Jacobs et al. 2013','Nat Neurosci','Direct recordings of grid-like neuronal activity in human spatial navigation','10.1038/nn.3466'],
+braak1991:['Braak & Braak 1991','Acta Neuropathol','Neuropathological stageing of Alzheimer-related changes',''],
+patterson2007:['Patterson et al. 2007','Nat Rev Neurosci','Where do you know what you know? The representation of semantic knowledge in the human brain',''],
+olson2007:['Olson et al. 2007','Brain','The enigmatic temporal pole: a review of findings on social and emotional processing',''],
+epstein1998:['Epstein & Kanwisher 1998','Nature','A cortical representation of the local visual environment',''],
+aminoff2013:['Aminoff et al. 2013','Trends Cogn Sci','The role of the parahippocampal cortex in cognition','10.1016/j.tics.2013.06.009'],
+malach1995:['Malach et al. 1995','PNAS','Object-related activity revealed by functional magnetic resonance imaging in human occipital cortex','10.1073/pnas.92.18.8135'],
+zeki1991:['Zeki et al. 1991','J Neurosci','A direct demonstration of functional specialization in human visual cortex','10.1523/JNEUROSCI.11-03-00641.1991'],
+wandell2007:['Wandell et al. 2007','Neuron','Visual field maps in human cortex','10.1016/j.neuron.2007.10.012'],
+sereno1995:['Sereno et al. 1995','Science','Borders of multiple visual areas in humans revealed by functional magnetic resonance imaging',''],
+hubel1962:['Hubel & Wiesel 1962','J Physiol',"Receptive fields, binocular interaction and functional architecture in the cat's visual cortex",'10.1113/jphysiol.1962.sp006837'],
+horton1991:['Horton & Hoyt 1991','Arch Ophthalmol','The representation of the visual field in human striate cortex: a revision of the classic Holmes map',''],
+etkin2011:['Etkin et al. 2011','Trends Cogn Sci','Emotional processing in anterior cingulate and medial prefrontal cortex','10.1016/j.tics.2010.11.004'],
+pizzagalli2011:['Pizzagalli 2011','Neuropsychopharmacology','Frontocingulate dysfunction in depression: toward biomarkers of treatment response','10.1038/npp.2010.166'],
+shenhav2013:['Shenhav et al. 2013','Neuron','The expected value of control: an integrative theory of anterior cingulate cortex function','10.1016/j.neuron.2013.07.007'],
+dougherty2002:['Dougherty et al. 2002','Am J Psychiatry','Prospective long-term follow-up of 44 patients who received cingulotomy for treatment-refractory obsessive-compulsive disorder','10.1176/appi.ajp.159.2.269'],
+leech2014:['Leech & Sharp 2014','Brain','The role of the posterior cingulate cortex in cognition and disease',''],
+raichle2001:['Raichle et al. 2001','PNAS','A default mode of brain function',''],
+vann2009:['Vann et al. 2009','Nat Rev Neurosci','What does the retrosplenial cortex do?','10.1038/nrn2733'],
+craig2009:['Craig 2009','Nat Rev Neurosci','How do you feel--now? The anterior insula and human awareness',''],
+naqvi2007:['Naqvi et al. 2007','Science','Damage to the insula disrupts addiction to cigarette smoking','10.1126/science.1135926'],
+yeo2011:['Yeo et al. 2011','J Neurophysiol','The organization of the human cerebral cortex estimated by intrinsic functional connectivity',''],
+felleman1991:['Felleman & Van Essen 1991','Cereb Cortex','Distributed hierarchical processing in the primate cerebral cortex','10.1093/cercor/1.1.1-a'],
+biswal1995:['Biswal et al. 1995','Magn Reson Med','Functional connectivity in the motor cortex of resting human brain using echo-planar MRI','10.1002/mrm.1910340409'],
+fox2006:['Fox et al. 2006','PNAS','Spontaneous neuronal activity distinguishes human dorsal and ventral attention systems',''],
+seeley2007:['Seeley et al. 2007','J Neurosci','Dissociable intrinsic connectivity networks for salience processing and executive control','10.1523/JNEUROSCI.5587-06.2007'],
+menon2010:['Menon & Uddin 2010','Brain Struct Funct','Saliency, switching, attention and control: a network model of insula function','10.1007/s00429-010-0262-0'],
+drysdale2017:['Drysdale et al. 2017','Nat Med','Resting-state connectivity biomarkers define neurophysiological subtypes of depression',''],
+vincent2008:['Vincent et al. 2008','J Neurophysiol','Evidence for a frontoparietal control system revealed by intrinsic functional connectivity',''],
+cole2013:['Cole et al. 2013','Nat Neurosci','Multi-task connectivity reveals flexible hubs for adaptive task control','10.1038/nn.3470'],
+buckner2008:['Buckner et al. 2008','Ann N Y Acad Sci',"The brain's default network: anatomy, function, and relevance to disease",''],
+sheline2009:['Sheline et al. 2009','PNAS','The default mode network and self-referential processes in depression','10.1073/pnas.0812686106']
+};
+const INFO={
+'Superior frontal':['Covers dorsal prefrontal areas 8 and 9 plus dorsomedial PFC, SMA and pre-SMA. Pre-SMA supports action selection and stopping. Dorsomedial PFC is an alternative rTMS target for depression, where response tracks reward-circuit connectivity.',['nachev2008','downar2014']],
+'Caudal middle frontal':['Contains the frontal eye field. A core node of the dorsal attention network for top-down spatial attention and saccade planning.',['paus1996','corbetta2002']],
+'Pars opercularis':["Area 44, the posterior part of Broca's region. On the left it supports phonological and articulatory planning. On the right it belongs to the stopping network for response inhibition.",['amunts1999','aron2004']],
+'Pars triangularis':['Area 45. On the left it selects among competing meanings and drives controlled retrieval from semantic memory.',['thompsonschill1997','badre2007']],
+'Pars orbitalis':['Area 47/12, the most ventral part of the inferior frontal gyrus. Recruited by semantic and sentence-level language processing, and architectonically distinct from area 45.',['vigneau2006','petrides2002']],
+'Lateral orbitofrontal':['Predicts the specific outcomes of stimuli and choices and updates them as their value changes. Direct electrical stimulation here acutely lifted mood in epilepsy patients with depressive symptoms.',['rudebeck2014','rao2018']],
+'Medial orbitofrontal':['A ventromedial valuation hub that encodes subjective value across reward types. In this atlas it also contains much of subgenual area 25, the target of subcallosal cingulate DBS for depression.',['bartra2013','mayberg2005']],
+'Precentral':['Primary motor cortex and dorsal premotor cortex, mapped somatotopically by intraoperative stimulation. The hand-area motor threshold sets the dose for clinical TMS.',['penfield1937','rossini2015']],
+'Paracentral':['The medial extension of primary motor and somatosensory cortex, representing the leg and foot. Borders the supplementary motor area.',['penfield1937']],
+'Frontal pole':['Anterior area 10. Engaged when people switch from exploiting known options to exploring new ones. Its gray-matter volume tracks how accurately people judge their own performance.',['daw2006','fleming2010']],
+'Area 46 (RMF)':['Mid-DLPFC proper, central to monitoring and manipulating what is held in working memory. On this template the Fox sgACC-anticorrelation target lands here, close to the 9-46d border.',['petrides2005','fox2012']],
+'Area 9-46d (RMF)':['Dorsal DLPFC, tied to monitoring information held in working memory. How strongly this region anticorrelates with sgACC predicts antidepressant response to TMS.',['champod2007','cash2019']],
+'Area 9-46v (RMF)':['Ventral DLPFC and part of the domain-general multiple-demand core, which is engaged by almost any demanding task.',['duncan2010','assem2020']],
+'Inferior frontal sulcus (RMF)':['IFSa, IFSp and IFJa. The inferior frontal junction updates task rules and supports switching between tasks.',['brass2005','glasser2016']],
+'Frontopolar area 10 (RMF)':['Rostral PFC (a10p, p10p, 10pp) that keeps a main goal pending while subgoals are handled. It sits at the top of the frontal rostro-caudal hierarchy.',['koechlin1999','badre2009']],
+'Area 9 (RMF)':['Dorsal PFC (9a, 9p) at the border with the superior frontal gyrus. Network atlases usually assign it to the default-mode network, and it is linked to mentalizing and self-related judgment.',['amodio2006','ji2019']],
+'Area 8 (RMF)':['8C, 8Ad and 8Av. 8C belongs to the multiple-demand core. The scalp-based "5-cm rule" for TMS often lands posterior to the intended DLPFC site, toward this region.',['assem2020','herwig2001']],
+'Areas 47r and 11l (RMF)':['Rostral ventrolateral and lateral orbital PFC, where language and semantic control meet orbitofrontal valuation.',['petrides2002','badre2007']],
+'Superior parietal':['A dorsal-stream region for visuospatial attention and reaching. Lesions here impair the manipulation of information in working memory but spare its maintenance.',['koenigs2009','culham2001']],
+'Inferior parietal':['Mostly angular gyrus: a cross-modal hub for semantic integration and a core default-mode node.',['seghier2013','binder2009']],
+'Supramarginal':['On the left it holds the phonological store of verbal working memory. On the right, the temporoparietal junction reorients attention to unexpected events and supports theory of mind.',['paulesu1993','corbetta2008']],
+'Postcentral':['Primary somatosensory cortex, with parallel body maps in areas 3a, 3b, 1 and 2.',['penfield1937','kaas1979']],
+'Precuneus':['A medial parietal hub for self-referential thought, episodic memory retrieval and visuospatial imagery.',['cavanna2006']],
+'Superior temporal':['Auditory association cortex for speech perception. 1-Hz rTMS over left temporoparietal cortex reduced auditory hallucinations in schizophrenia.',['hickok2007','hoffman2000']],
+'Middle temporal':['The anterior part stores lexical-semantic knowledge. The posterior end holds motion area MT/V5.',['binder2009','tootell1995']],
+'Inferior temporal':['The end of the ventral visual stream, where neurons tuned to complex object features support object recognition.',['tanaka1996','grillspector2004']],
+'Banks of STS':['Posterior superior temporal sulcus. Processes biological motion, gaze and other social cues.',['allison2000','grossman2000']],
+'Fusiform':['Ventral temporal cortex containing the fusiform face area and, on the left, the visual word form area.',['kanwisher1997','cohen2000']],
+'Transverse temporal':["Heschl's gyrus, primary auditory cortex, with mirror-symmetric tonotopic maps.",['morosan2001','formisano2003']],
+'Entorhinal':['The gateway between neocortex and hippocampus. Human single-unit recordings show grid-like cells here, and it is the first cortical site of Alzheimer tangle pathology.',['jacobs2013','braak1991']],
+'Temporal pole':['An anterior temporal hub for amodal semantic knowledge and for social and emotional concepts.',['patterson2007','olson2007']],
+'Parahippocampal':['Contains the parahippocampal place area for scenes and supports contextual associations in memory.',['epstein1998','aminoff2013']],
+'Lateral occipital':['The lateral occipital complex, which responds to object shape more than to scrambled images.',['malach1995']],
+'Lingual':['Ventral occipital cortex below the calcarine sulcus, representing the upper visual field. Includes color-selective cortex.',['zeki1991','wandell2007']],
+'Cuneus':['Dorsal occipital cortex above the calcarine sulcus, holding the lower-visual-field parts of V1 to V3.',['sereno1995','wandell2007']],
+'Pericalcarine':['Primary visual cortex, with a retinotopic map that magnifies the fovea.',['hubel1962','horton1991']],
+'Rostral anterior cingulate':['Pregenual ACC, involved in appraising and regulating emotion. Higher pretreatment activity here predicts better antidepressant response across treatments.',['etkin2011','pizzagalli2011']],
+'Caudal anterior cingulate':['Dorsal ACC weighs the expected value of exerting control, signalling conflict and effort. Cingulotomy here helps a subset of patients with treatment-refractory OCD.',['shenhav2013','dougherty2002']],
+'Posterior cingulate':['The central default-mode hub, which shifts the balance between internally and externally focused attention.',['leech2014','raichle2001']],
+'Isthmus cingulate':['Retrosplenial cortex, needed for navigation, episodic memory and imagining scenes.',['vann2009']],
+'Insula':['Turns interoceptive signals into feelings and is a key salience-network node. Insula damage disrupted addiction to cigarette smoking.',['craig2009','naqvi2007']],
+'Visual':['Occipital and adjacent cortex, organized as a hierarchy of visual areas.',['yeo2011','felleman1991']],
+'Somatomotor':['Pre- and postcentral cortex, auditory cortex and posterior insula. The first resting-state network described.',['biswal1995','yeo2011']],
+'Dorsal attention':['Frontal eye field and intraparietal sulcus, for top-down control of spatial attention.',['corbetta2002','fox2006']],
+'Salience / ventral attention':['Anterior insula and dorsal ACC. Detects behaviourally relevant events and switches between the default-mode and control networks. On this template the Fox DLPFC target falls in this network.',['seeley2007','menon2010']],
+'Limbic':['Orbitofrontal cortex and temporal pole. Low fMRI signal in these regions makes this the least well-estimated network. Limbic and frontostriatal connectivity patterns have been used to define depression biotypes.',['yeo2011','drysdale2017']],
+'Frontoparietal control':['Lateral PFC and parietal cortex, acting as flexible hubs that reconfigure for each new task.',['vincent2008','cole2013']],
+'Default mode':['Medial PFC, posterior cingulate and precuneus, and angular gyrus, supporting internally directed and self-referential thought. In depression its recruitment during self-referential processing is increased.',['buckner2008','sheline2009']]
+};
+
+</script>
+<script>
+{
+const stage=document.getElementById('stage'), load=document.getElementById('load');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V=a=>new THREE.Vector3(a[0],a[1],a[2]);
+const C={stim:0xff5a36,rec:0x35b7bf,amy:0xe0a23c,ti:0xaab4b8,lead:0xeaf2f4,net:0x8fd3d8};
+
+async function getJSON(url){
+  const r=await fetch(url); const rd=r.body.getReader(); const parts=[]; let n=0;
+  for(;;){const {done,value}=await rd.read(); if(done)break; parts.push(value); n+=value.length; load.textContent='Loading brain surface… '+(n/1e6).toFixed(1)+' MB';}
+  const all=new Uint8Array(n); let o=0; for(const p of parts){all.set(p,o);o+=p.length}
+  return JSON.parse(new TextDecoder().decode(all));
+}
+
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,1,4000);
+camera.up.set(0,0,1);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=.08; controls.minDistance=90; controls.maxDistance=900;
+const center=new THREE.Vector3(-16,14,8);
+controls.target.copy(center);
+scene.add(new THREE.AmbientLight(0xffffff,.55));
+const dl=new THREE.DirectionalLight(0xffffff,.8); dl.position.set(-1,1,2); scene.add(dl);
+
+// circuit lives in a second scene drawn after a depth clear, so it is never hidden by the cortex
+const scene2=new THREE.Scene(); scene2.add(new THREE.AmbientLight(0xffffff,.55)); const dl2=dl.clone(); scene2.add(dl2);
+renderer.autoClear=false;
+const groups={}; ['brain','rTgt','strip','lead','hw','amy','net','dTgt','dLead','dHole','tTgt','tTract','tLead','tHole','m5','mF3','mAC','mCoil','mEcx','mEvol'].forEach(k=>{groups[k]=new THREE.Group();(k==='brain'?scene:scene2).add(groups[k])});
+const labels=[];
+function label(text,pos,color,group,dx,dy){const d=document.createElement('div');d.className='lbl';d.style.setProperty('--c',color);
+  const len=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+  d.innerHTML='<i></i><em></em><span></span>';
+  const sp=d.querySelector('span');sp.textContent=text;sp.style.transform='translateY(-50%)';
+  stage.appendChild(d);labels.push({d,p:pos,g:group,sp,ln:d.querySelector('i'),dx,dy});}
+
+const glass=new THREE.ShaderMaterial({
+  uniforms:{uA:{value:new THREE.Color('#eef3f5')},uB:{value:new THREE.Color('#6f8893')},uO:{value:.75}},
+  vertexShader:'attribute float sulc;varying vec3 vN;varying vec3 vV;varying float vS;void main(){vS=sulc;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform vec3 uA;uniform vec3 uB;uniform float uO;varying vec3 vN;varying vec3 vV;varying float vS;void main(){float f=1.0-abs(dot(normalize(vN),normalize(vV)));f=pow(f,1.7);vec3 c=mix(uA,uB,clamp(vS*0.45+0.5,0.0,1.0));gl_FragColor=vec4(c,clamp((0.035+0.42*f)*uO,0.0,1.0));}',
+  transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide});
+// parcels paint only the nearest cortical surface: a depth-only prepass, then a colour pass that passes the depth test
+const preMat=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+const parcMat=new THREE.ShaderMaterial({
+  uniforms:{uP:{value:.5}},
+  vertexShader:'attribute float sulc;attribute vec3 pcol;attribute float pon;varying vec3 vN;varying vec3 vV;varying float vS;varying vec3 vC;varying float vP;void main(){vS=sulc;vC=pcol;vP=pon;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform float uP;varying vec3 vN;varying vec3 vV;varying float vS;varying vec3 vC;varying float vP;void main(){if(vP<0.5)discard;float l=abs(dot(normalize(vN),normalize(vV)));float d=clamp(vS*0.45+0.5,0.0,1.0);vec3 c=vC*(0.55+0.55*l)*(1.08-0.32*d);gl_FragColor=vec4(c,uP);}',
+  transparent:true,depthWrite:false,side:THREE.DoubleSide});
+
+function hemi(h){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(h.v,3));
+  g.setAttribute('sulc',new THREE.Float32BufferAttribute(h.s,1));
+  g.setIndex(h.f); g.computeVertexNormals();
+  const n=g.toNonIndexed(), nv=h.f.length;
+  n.setAttribute('pcol',new THREE.Float32BufferAttribute(new Float32Array(nv*3),3));
+  n.setAttribute('pon',new THREE.Float32BufferAttribute(new Float32Array(nv),1));
+  return n;
+}
+function faceLabels(f,lab){const nf=f.length/3,out=new Int16Array(nf);for(let i=0;i<nf;i++){const a=lab[f[3*i]],b=lab[f[3*i+1]],c=lab[f[3*i+2]];out[i]=(b===c&&b!==a)?b:a}return out}
+function patch(h,faces,color){
+  const idx=[]; for(const fi of faces){idx.push(h.f[3*fi],h.f[3*fi+1],h.f[3*fi+2])}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(h.v,3)); g.setIndex(idx); g.computeVertexNormals();
+  const m=new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.35,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
+  return new THREE.Mesh(g,m);
+}
+function tube(pts,r,color,seg){const c=pts.length>2?new THREE.CatmullRomCurve3(pts):new THREE.LineCurve3(pts[0],pts[1]);return new THREE.Mesh(new THREE.TubeGeometry(c,seg||48,r,12,false),new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.25}))}
+function ball(p,r,color){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.4}));m.position.copy(p);return m}
+function orient(obj,dir){obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize())}
+
+const rightObjs=[]; // right-hemisphere hardware, hidden in the medial cut view
+let pulse=null, sgPatch=null, contacts=[], arc=null, hemR=null, hemL=null, PARC=null, scheme='dk';
+const enabled={dk:[],yeo:[]}, FL={dk:{},yeo:{}};
+
+getJSON('brain.json').then(D=>{
+  load.remove();
+  const P=D.pts, entry=V(P.entry), sg=V(P.sg), sgTip=V(P.sgTip), am=V(P.am), dlp=V(P.dlpfc), nrm=V(P.dlpfcN);
+  const mk=(h,key)=>{const g=hemi(h),G=new THREE.Group();const a=new THREE.Mesh(g,glass),b=new THREE.Mesh(g,preMat),c=new THREE.Mesh(g,parcMat);a.renderOrder=1;c.renderOrder=3;G.add(b,a,c);G.userData={h:key,g};return G};
+  hemL=mk(D.L,'L'); hemR=mk(D.R,'R');
+  PARC=D.parc;
+  for(const k of ['dk','yeo']){enabled[k]=PARC[k].names.map(()=>true);FL[k].L=faceLabels(D.L.f,PARC[k].L);FL[k].R=faceLabels(D.R.f,PARC[k].R);}
+  const near=p=>{let bi=0,bd=1e9;const v=D.L.v;for(let i=0;i<v.length;i+=3){const d=(v[i]-p[0])**2+(v[i+1]-p[1])**2+(v[i+2]-p[2])**2;if(d<bd){bd=d;bi=i/3}}return bi};
+  const iD=near(P.dlpfc), iS=near(P.sg), nm=(k,i)=>{const l=PARC[k].L[i];return l<0?'medial wall':PARC[k].names[l]};
+  document.getElementById('tgt').innerHTML='DLPFC target: <b>'+nm('dk',iD)+'</b>, in the '+nm('yeo',iD).toLowerCase()+' network. sgACC point: <b>'+nm('dk',iS).toLowerCase()+'</b> at the rostral ACC border, in the '+nm('yeo',iS).toLowerCase()+' network. DK has no separate subgenual parcel.';
+  buildList(); applyParcels(); buildGuide();
+  groups.brain.add(hemL,hemR);
+
+  // DLPFC: stimulated patch, strip and two contacts
+  groups.rTgt.add(patch(D.L,D.pD,C.stim));
+  const sp=P.strip.map(V);
+  groups.strip.add(tube(sp,1.1,0xe9eef0));
+  contacts=[sp[2],sp[4]].map(p=>{const b=ball(p,2.1,C.stim);groups.strip.add(b);return b});
+  label('Left DLPFC strip (stimulate)',sp[3],'#ff5a36','strip',80,-80);
+
+  // depth lead from burr hole to sgACC, with two recording contacts near tip
+  sgPatch=patch(D.L,D.pS,C.rec); groups.rTgt.add(sgPatch);
+  groups.lead.add(tube([entry,sgTip],.55,C.lead,8));
+  const dir=sgTip.clone().sub(entry).normalize();
+  [3,9].forEach(d=>groups.lead.add(ball(sgTip.clone().addScaledVector(dir,-d),1.5,C.rec)));
+  label('sgACC (record)',sg,'#35b7bf','rTgt',-70,30);
+
+  // hardware: Ti capsule in burr hole, ring, sub-scalp coil
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(1,1,5,20),new THREE.MeshStandardMaterial({color:C.ti,metalness:.7,roughness:.35}));
+  cap.position.copy(entry).addScaledVector(nrm,-1); orient(cap,nrm); groups.hw.add(cap);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.4,.35,10,32),new THREE.MeshLambertMaterial({color:0xdfe6e8}));
+  ring.position.copy(entry).addScaledVector(nrm,1.5); ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),nrm); groups.hw.add(ring);
+  const side=new THREE.Vector3().crossVectors(nrm,new THREE.Vector3(0,0,1)).normalize();
+  const coilPos=entry.clone().addScaledVector(nrm,3).addScaledVector(side,-11);
+  const coil=new THREE.Mesh(new THREE.BoxGeometry(9,9,1.2),new THREE.MeshLambertMaterial({color:0xc8a96a,emissive:0x3a2a10}));
+  coil.position.copy(coilPos); coil.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),nrm); groups.hw.add(coil);
+  groups.hw.add(tube([entry.clone().addScaledVector(nrm,2),coilPos],.35,0xc8a96a,6));
+  groups.hw.add(tube([entry.clone().addScaledVector(nrm,1),sp[0]],.4,0xe9eef0,6));
+  label('Burr hole and Ti capsule',entry.clone().addScaledVector(nrm,3),'#aab4b8','hw',-60,-110);
+
+  // amygdala and the alternative straight path
+  const amy=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),new THREE.MeshLambertMaterial({color:C.amy,emissive:C.amy,emissiveIntensity:.3,transparent:true,opacity:.85}));
+  amy.scale.set(5.5,9,6); amy.position.copy(am); groups.amy.add(amy);
+  const lg=new THREE.BufferGeometry().setFromPoints([entry,am]);
+  const dash=new THREE.Line(lg,new THREE.LineDashedMaterial({color:C.amy,dashSize:3,gapSize:2.5})); dash.computeLineDistances(); groups.amy.add(dash);
+  label('Amygdala (alternative)',am,'#e0a23c','amy',70,60);
+
+  // functional link (Fox 2012 anticorrelation) and travelling pulse
+  const mid=dlp.clone().add(sg).multiplyScalar(.5).add(new THREE.Vector3(-6,6,34));
+  arc=new THREE.QuadraticBezierCurve3(dlp,mid,sg);
+  const al=new THREE.Line(new THREE.BufferGeometry().setFromPoints(arc.getPoints(60)),new THREE.LineDashedMaterial({color:C.net,dashSize:1.6,gapSize:1.6,transparent:true,opacity:.8}));
+  al.computeLineDistances(); groups.net.add(al);
+  pulse=ball(dlp,2.2,0xbff3f6); groups.net.add(pulse);
+
+  // typical OCD DBS: bilateral leads along the ventral anterior limb of the internal capsule into ventral striatum
+  // 3391-style lead: 1.27 mm diameter, four 3 mm contacts with 4 mm gaps (centres 1.5, 8.5, 15.5, 22.5 mm from the tip)
+  D.pts.dbs.forEach((L,i)=>{
+    const tip=V(L.tip), ent=V(L.entry), d=ent.clone().sub(tip).normalize();
+    const before=['dTgt','dLead','dHole'].map(k=>groups[k].children.length);
+    groups.dLead.add(tube([tip,ent],.64,0x8e9aa3,8));
+    groups.dLead.add(ball(tip,.64,0x8e9aa3));
+    [1.5,8.5,15.5,22.5].forEach((c,j)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.74,.74,3,18),new THREE.MeshStandardMaterial({color:j===0?0xff9be9:0xe6ecef,emissive:j===0?0x7a2a70:0x222222,metalness:.6,roughness:.3}));m.position.copy(tip).addScaledVector(d,c);orient(m,d);groups.dLead.add(m)});
+    const r=new THREE.Mesh(new THREE.TorusGeometry(3.2,.45,10,32),new THREE.MeshLambertMaterial({color:0xe07ad8,emissive:0x40183c}));r.position.copy(ent);r.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d);groups.dHole.add(r);
+    const nac=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshLambertMaterial({color:0xe07ad8,emissive:0xe07ad8,emissiveIntensity:.25,transparent:true,opacity:.45,depthWrite:false}));
+    nac.scale.set(4.5,6.5,4.5);nac.position.copy(V(L.nac));groups.dTgt.add(nac);
+    if(i===1)['dTgt','dLead','dHole'].forEach((k,j)=>rightObjs.push(...groups[k].children.slice(before[j])));
+    if(i===0){label('OCD DBS lead, VC/VS',tip.clone().addScaledVector(d,30),'#e07ad8','dLead',80,-40);label('Ventral striatum / NAc',V(L.nac),'#e07ad8','dTgt',70,50);}
+  });
+
+  // TRANSCEND (Abbott, NCT06423430): bilateral SCC white-matter DBS with the Infinity system.
+  // Drawn as a directional 1-3-3-1 lead (1.27 mm, 1.5 mm contacts, 1.5 mm gaps), segmented levels centred on the target.
+  const seg=(r,h,a0,col)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10,1,false,a0,1.75),new THREE.MeshStandardMaterial({color:col,metalness:.6,roughness:.3,emissive:0x1a2a10}));
+  D.pts.scc.forEach((L,i)=>{
+    const tip=V(L.tip), ent=V(L.entry), T=V(L.T), d=ent.clone().sub(tip).normalize();
+    const before=['tTgt','tLead','tHole'].map(k=>groups[k].children.length);
+    groups.tLead.add(tube([tip,ent],.6,0x6f7b84,8)); groups.tLead.add(ball(tip,.6,0x6f7b84));
+    [1.75,4.75,7.75,10.75].forEach((c,j)=>{
+      if(j===0||j===3){const m=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,1.5,18),new THREE.MeshStandardMaterial({color:0xe6ecef,metalness:.6,roughness:.3}));m.position.copy(tip).addScaledVector(d,c);orient(m,d);groups.tLead.add(m);}
+      else for(let k=0;k<3;k++){const m=seg(.72,1.5,k*2.0944,0xc8f0a0);m.position.copy(tip).addScaledVector(d,c);orient(m,d);groups.tLead.add(m);}
+    });
+    const r=new THREE.Mesh(new THREE.TorusGeometry(3.2,.45,10,32),new THREE.MeshLambertMaterial({color:0x7fbf3f,emissive:0x203510}));r.position.copy(ent);r.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d);groups.tHole.add(r);
+    const tg=new THREE.Mesh(new THREE.SphereGeometry(3.2,24,16),new THREE.MeshLambertMaterial({color:0x9bd65a,emissive:0x9bd65a,emissiveIntensity:.3,transparent:true,opacity:.55,depthWrite:false}));tg.position.copy(T);groups.tTgt.add(tg);
+    if(i===1)['tTgt','tLead','tHole'].forEach((k,j)=>rightObjs.push(...groups[k].children.slice(before[j])));
+    if(i===0){label('TRANSCEND lead (directional)',tip.clone().addScaledVector(d,38),'#9bd65a','tLead',-90,-50);label('SCC white-matter target',T,'#9bd65a','tTgt',-80,40);}
+  });
+  // four-bundle connectome blueprint (Riva-Posse 2014/2018), drawn as schematic paths, not tractography
+  const mir=pts=>pts.map(p=>[-p[0],p[1],p[2]]);
+  const B=[
+    {n:'Forceps minor',c:0xd6e05a,p:[[-32,50,4],[-20,40,6],[-8,31,7],[0,29,8],[8,31,7],[20,40,6],[32,50,4]],both:false,lab:[-20,40,6]},
+    {n:'Cingulum bundle',c:0x9bd65a,p:[[-7,24,-9],[-7,32,0],[-8,34,12],[-9,26,26],[-9,10,33],[-9,-10,36],[-8,-30,34],[-7,-45,24]],both:true,lab:[-9,-10,36]},
+    {n:'Uncinate fasciculus',c:0x5fcf9e,p:[[-7,24,-9],[-14,22,-12],[-24,14,-12],[-31,6,-15],[-35,4,-24],[-36,12,-32]],both:true,lab:[-35,4,-24]},
+    {n:'Frontostriatal fibres',c:0x7fbf3f,p:[[-14,10,-4],[-10,17,-7],[-7,24,-9],[-7,36,-6],[-8,50,2]],both:true,lab:[-14,10,-4]}];
+  for(const b of B){
+    const mk=pts=>{const m=tube(pts.map(V),1.1,b.c,64);m.material.transparent=true;m.material.opacity=.8;groups.tTract.add(m)};
+    mk(b.p); if(b.both){mk(mir(b.p));rightObjs.push(groups.tTract.children[groups.tTract.children.length-1]);}
+    label(b.n,V(b.lab),'#'+b.c.toString(16).padStart(6,'0'),'tTract',70,-30);
+  }
+
+  // TMS for depression: three common left-DLPFC targets (MNI from Fox et al. 2012), snapped to this surface
+  const FAM={m5:['m5',0xc9d2d8,'#c9d2d8'],mF3:['mF3',0x7aa2ff,'#7aa2ff'],mAC:['mAC',0x3d6bff,'#6f8fff']};
+  for(const t of D.pts.tms){
+    const [g,col,css]=FAM[t.fam], pp=V(t.p), nn=V(t.nrm);
+    groups[g].add(ball(pp,2.2,col));
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(4.2,.45,8,28),new THREE.MeshLambertMaterial({color:col,emissive:col,emissiveIntensity:.3}));
+    ring.position.copy(pp); ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),nn); groups[g].add(ring);
+    label(t.n,pp,css,g,60,14);
+  }
+  // figure-8 coil over the Fox optimized site, handle back and lateral at 45 degrees
+  { const t=D.pts.tms.find(x=>x.fam==='mAC'), pp=V(t.p), nn=V(t.nrm);
+    const h0=new THREE.Vector3(-0.707,-0.707,0), h=h0.clone().addScaledVector(nn,-h0.dot(nn)).normalize(), w=new THREE.Vector3().crossVectors(nn,h).normalize();
+    const c=pp.clone().addScaledVector(nn,20), cu=new THREE.MeshStandardMaterial({color:0xc98b4a,metalness:.7,roughness:.35,transparent:true,opacity:.5,depthWrite:false});
+    [-1,1].forEach(sg=>{const tor=new THREE.Mesh(new THREE.TorusGeometry(21,3.2,12,48),cu);tor.position.copy(c).addScaledVector(w,sg*22);tor.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),nn);groups.mCoil.add(tor)});
+    const hd=tube([c.clone().addScaledVector(h,12),c.clone().addScaledVector(h,72)],5,0x39434a,4); hd.material.transparent=true; hd.material.opacity=.45; hd.material.depthWrite=false; groups.mCoil.add(hd);
+    label('Figure-8 coil, handle back 45°',c.clone().addScaledVector(h,60),'#c98b4a','mCoil',60,-40);
+  }
+
+  // estimated stimulated tissue: cortex and volume where the modelled E-field is at least half its cortical peak
+  { const E=D.pts.tmsE;
+    const cx=patch(D.L,E.onFaces,0x4d7dff); cx.material.transparent=true; cx.material.opacity=.85; groups.mEcx.add(cx);
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(E.iso.v,3)); g.setIndex(E.iso.f); g.computeVertexNormals();
+    const iso=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0x9fb8ff,emissive:0x2a4cff,emissiveIntensity:.35,transparent:true,opacity:.38,depthWrite:false,side:THREE.DoubleSide}));
+    groups.mEvol.add(iso);
+    const top=V(D.pts.tms.find(x=>x.fam==='mAC').p);
+    label('≥ half-max E: ~'+E.vol+' cm³, ~'+E.area+' cm² of cortex',top,'#9fb8ff','mEvol',-80,60);
+  }
+
+  // figures
+  const lsg=entry.distanceTo(sgTip), lam=entry.distanceTo(am);
+  const ang=THREE.MathUtils.radToDeg(sgTip.clone().sub(entry).angleTo(am.clone().sub(entry)));
+  document.getElementById('f-sg').textContent=Math.round(lsg)+' mm';
+  document.getElementById('f-am').textContent=Math.round(lam)+' mm';
+  document.getElementById('f-ang').textContent=Math.round(ang)+'°';
+
+  setView('oblique',false);
+  requestAnimationFrame(tick);
+}).catch(e=>{load.textContent='Could not load the brain surface. Reload to try again.'});
+
+// views
+const views={
+  oblique:{d:[-.55,1,.35],r:true},
+  lateral:{d:[-1,0,.05],r:true},
+  front:{d:[0,1,.1],r:true},
+  top:{d:[-.05,.02,1],r:true},
+  medial:{d:[1,.15,.05],r:false}
+};
+let tween=null;
+function setView(k,anim=true){
+  const v=views[k]; if(hemR)hemR.visible=v.r && document.getElementById('L-brain').checked;
+  rightObjs.forEach(o=>o.visible=v.r);
+  const dist=(k==='top'?320:275)*Math.pow(Math.max(1,1.25/camera.aspect),.6);
+  const to=new THREE.Vector3(...v.d).normalize().multiplyScalar(dist).add(center);
+  if(!anim||reduce){camera.position.copy(to);controls.update();return}
+  tween={from:camera.position.clone(),to,t:0};
+  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));
+}
+let current='oblique';
+document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;current=b.dataset.v;setView(current)});
+
+// layers and controls
+document.getElementById('L-brain').addEventListener('change',e=>{groups.brain.visible=e.target.checked; if(hemR)hemR.visible=e.target.checked&&views[current].r;});
+// each technology has a master toggle; its components toggle individually beneath it
+const subBoxes=[...document.querySelectorAll('.subs input[data-g]')];
+function syncMaster(m){const bs=subBoxes.filter(b=>b.dataset.m===m),on=bs.filter(b=>b.checked).length,M=document.getElementById('M-'+m);M.checked=on===bs.length;M.indeterminate=on>0&&on<bs.length;}
+function applySubs(){subBoxes.forEach(b=>{groups[b.dataset.g].visible=b.checked});['rice','dbs','tr','tms'].forEach(syncMaster);}
+subBoxes.forEach(b=>b.addEventListener('change',applySubs));
+['rice','dbs','tr','tms'].forEach(m=>document.getElementById('M-'+m).addEventListener('change',e=>{subBoxes.filter(b=>b.dataset.m===m).forEach(b=>b.checked=e.target.checked);applySubs();}));
+applySubs();
+document.getElementById('op').addEventListener('input',e=>{glass.uniforms.uO.value=+e.target.value});
+const animBox=document.getElementById('anim'); if(reduce)animBox.checked=false;
+
+function hex(c){const n=parseInt(c.slice(1),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
+function applyParcels(){
+  if(!PARC)return;
+  for(const m of [hemL,hemR]){
+    const g=m.userData.g,pc=g.attributes.pcol.array,po=g.attributes.pon.array,fl=scheme==='off'?null:FL[scheme][m.userData.h];
+    const cols=scheme==='off'?null:PARC[scheme].colors.map(hex), en=scheme==='off'?null:enabled[scheme];
+    for(let f=0;f<po.length/3;f++){
+      const l=fl?fl[f]:-1, on=l>=0&&en[l];
+      for(let k=0;k<3;k++){const v=3*f+k;po[v]=on?1:0;if(on){pc[3*v]=cols[l][0];pc[3*v+1]=cols[l][1];pc[3*v+2]=cols[l][2]}}
+    }
+    g.attributes.pcol.needsUpdate=true;g.attributes.pon.needsUpdate=true;
+  }
+}
+const plist=document.getElementById('plist');
+function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+function buildList(){
+  if(scheme==='off'){plist.innerHTML='<p class="tgt">Parcels hidden. Pick an atlas above.</p>';return}
+  const P=PARC[scheme],en=enabled[scheme];
+  plist.innerHTML=P.groups.map(([g,ids],gi)=>'<h4><input type="checkbox" data-g="'+gi+'"'+(ids.every(i=>en[i])?' checked':'')+' aria-label="Toggle '+esc(g)+'">'+esc(g)+'</h4>'+
+    ids.map(i=>'<label><input type="checkbox" data-i="'+i+'"'+(en[i]?' checked':'')+' aria-label="Show '+esc(P.names[i])+'"><span class="sw" style="--c:'+esc(P.colors[i])+'"></span><button type="button" class="nm" data-n="'+i+'">'+esc(P.names[i])+'</button></label>').join('')).join('');
+}
+plist.addEventListener('click',e=>{const b=e.target.closest('.nm');if(!b)return;e.preventDefault();showCard(scheme,+b.dataset.n,null)});
+function refs(keys){return '<ul class="refs">'+keys.map(k=>{const c=CIT[k];const url=c[3]?'https://doi.org/'+c[3]:'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(c[2]+'[Title]');return '<li><a href="'+esc(url)+'" target="_blank" rel="noopener" title="'+esc(c[2])+'">'+esc(c[0])+'</a>, '+esc(c[1])+'</li>'}).join('')+'</ul>'}
+const card=document.getElementById('card'),cardb=document.getElementById('cardb');
+document.getElementById('cardx').addEventListener('click',()=>{card.hidden=true});
+function showCard(k,i,side){
+  const P=PARC[k],nm=i<0?'Medial wall':P.names[i],inf=INFO[nm];
+  cardb.innerHTML='<h3>'+(i>=0?'<span class="sw" style="--c:'+esc(P.colors[i])+'"></span>':'')+esc(nm+(side?', '+side.toLowerCase()+' hemisphere':''))+'</h3>'+(inf?'<p>'+esc(inf[0])+'</p>'+refs(inf[1]):'<p>No cortex is labelled here; this is the medial wall over the corpus callosum and thalamus.</p>');
+  card.hidden=false;
+}
+function buildGuide(){
+  const k=scheme==='off'?'dk':scheme,P=PARC[k];
+  document.getElementById('gbody').innerHTML=P.groups.map(([g,ids])=>'<div class="gsec"><h3>'+esc(g)+'</h3><div class="ggrid">'+ids.map(i=>{const inf=INFO[P.names[i]];return '<div class="gcard"><h4><span class="sw" style="--c:'+esc(P.colors[i])+'"></span>'+esc(P.names[i])+'</h4><p>'+esc(inf[0])+'</p>'+refs(inf[1])+'</div>'}).join('')+'</div></div>').join('');
+}
+plist.addEventListener('change',e=>{
+  const t=e.target,en=enabled[scheme];
+  if(t.dataset.i!==undefined)en[+t.dataset.i]=t.checked;
+  if(t.dataset.g!==undefined)PARC[scheme].groups[+t.dataset.g][1].forEach(i=>en[i]=t.checked);
+  buildList();applyParcels();
+});
+document.getElementById('scheme').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;scheme=b.dataset.s;
+  document.querySelectorAll('#scheme button').forEach(x=>x.setAttribute('aria-pressed',x===b));buildList();applyParcels();buildGuide();});
+document.getElementById('pall').addEventListener('click',()=>{if(scheme==='off')return;enabled[scheme].fill(true);buildList();applyParcels()});
+document.getElementById('pnone').addEventListener('click',()=>{if(scheme==='off')return;enabled[scheme].fill(false);buildList();applyParcels()});
+document.getElementById('pop').addEventListener('input',e=>{parcMat.uniforms.uP.value=+e.target.value});
+// click to identify a parcel
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(); let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!down||!PARC||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+  const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ndc,camera);const hits=ray.intersectObjects([hemL,hemR].filter(m=>m.visible&&groups.brain.visible).map(G=>G.children[0]));
+  if(!hits.length)return;
+  const h=hits[0],hk=h.object.parent.userData.h,k=scheme==='off'?'dk':scheme,l=FL[k][hk][h.faceIndex];
+  showCard(k,l,hk==='L'?'Left':'Right');
+});
+// anatomical orientation: corner axis triad plus edge labels, both following the camera
+const AX=[
+  {n:'Rostral',d:[0,1,0],c:'#ff8a6b'},{n:'Caudal',d:[0,-1,0],c:'#ff8a6b'},
+  {n:'Dorsal',d:[0,0,1],c:'#8fd3d8'},{n:'Ventral',d:[0,0,-1],c:'#8fd3d8'},
+  {n:'Lateral',d:[-1,0,0],c:'#e7c36a'},{n:'Medial',d:[1,0,0],c:'#e7c36a'}];
+const gz=document.getElementById('gizmo'), edges=[...document.querySelectorAll('.edge')], views_el=document.getElementById('views');
+const EV={l:[-1,0],r:[1,0],t:[0,1],b:[0,-1]}, ARW={l:'◀ ',r:'',t:'▲ ',b:'▼ '}, ARR={r:' ▶'};
+let lastKey='';
+function axesUpdate(){
+  const e=camera.matrixWorld.elements, R=[e[0],e[1],e[2]], U=[e[4],e[5],e[6]], B=[e[8],e[9],e[10]];
+  const pr=AX.map(a=>({a,x:a.d[0]*R[0]+a.d[1]*R[1]+a.d[2]*R[2],y:a.d[0]*U[0]+a.d[1]*U[1]+a.d[2]*U[2],z:a.d[0]*B[0]+a.d[1]*B[1]+a.d[2]*B[2]}));
+  const key=pr.map(p=>p.x.toFixed(2)+p.y.toFixed(2)).join()+stage.clientWidth;
+  if(key===lastKey)return; lastKey=key;
+  const L=40;
+  gz.innerHTML='<circle r="5" fill="#dfe8eb"/>'+pr.slice().sort((p,q)=>p.z-q.z).map(p=>{
+    const op=p.z<-0.05?0.45:1, x=p.x*L, y=-p.y*L, len=Math.hypot(p.x,p.y), tx=len<0.35?x+8:x+p.x/len*16, ty=len<0.35?y-12:y-p.y/len*12;
+    if(len<0.35&&p.z<0)return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="'+p.a.c+'" opacity=".4"/>';
+    const anc=Math.abs(p.x)<0.3*len?'middle':(p.x>0?'start':'end');
+    return '<g opacity="'+op+'"><line x1="0" y1="0" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+p.a.c+'" stroke-width="3" stroke-linecap="round"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.5" fill="'+p.a.c+'"/><text x="'+tx.toFixed(1)+'" y="'+(ty+4).toFixed(1)+'" text-anchor="'+anc+'" fill="'+p.a.c+'">'+p.a.n+'</text></g>';
+  }).join('');
+  for(const el of edges){
+    const k=el.dataset.e,v=EV[k]; let best=null,bv=0;
+    for(const p of pr){const s=p.x*v[0]+p.y*v[1]; if(s>bv){bv=s;best=p}}
+    if(!best||bv<0.6){el.hidden=true;continue}
+    el.hidden=false; el.textContent=(ARW[k]||'')+best.a.n+(ARR[k]||''); el.style.color=best.a.c;
+    if(k==='t')el.style.top=(views_el.offsetTop+views_el.offsetHeight+8)+'px';
+  }
+}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize); ro.observe(stage); resize();
+
+const tmp=new THREE.Vector3(), t0=performance.now();
+function tick(now){
+  if(tween){tween.t=Math.min(1,tween.t+.045);const e=1-Math.pow(1-tween.t,3);camera.position.lerpVectors(tween.from,tween.to,e);if(tween.t>=1)tween=null}
+  controls.update();
+  // iTBS triplet (3 pulses, 50 Hz) slowed 10x, then propagation to sgACC with suppression and rebound
+  if(pulse){
+    const on=animBox.checked, T=2.6, t=((now-t0)/1000)%T;
+    const k=on?Math.floor(t/0.2):-1, flash=on&&t<0.6&&(t%0.2)<0.1;
+    contacts.forEach(c=>{c.material.emissiveIntensity=flash?1.6:.4;c.scale.setScalar(flash?1.35:1)});
+    const tr=(t-0.5)/0.9; pulse.visible=on&&tr>0&&tr<1&&groups.net.visible;
+    if(pulse.visible)pulse.position.copy(arc.getPoint(tr));
+    let s=0; if(on&&t>1.4){const u=t-1.4; s=u<0.5?-u/0.5:(u<1.1?-1+(u-0.5)/0.6*1.4:Math.max(0,0.4-(u-1.1)*4))}
+    sgPatch.material.emissiveIntensity=.35+.45*s;
+  }
+  renderer.clear(); renderer.render(scene,camera); renderer.clearDepth(); renderer.render(scene2,camera);
+  axesUpdate();
+  const w=stage.clientWidth,h=stage.clientHeight;
+  // labels push outward from the circuit's on-screen centre, so leaders never cross it
+  let cx=0,cy=0,nv=0; for(const L of labels){tmp.copy(L.p).project(camera);L.sx=(tmp.x*.5+.5)*w;L.sy=(tmp.y*-.5+.5)*h;L.z=tmp.z;if(groups[L.g].visible){cx+=L.sx;cy+=L.sy;nv++}} if(nv){cx/=nv;cy/=nv}
+  const shown=[];
+  for(const L of labels){
+    const vis=groups[L.g].visible&&L.z<1&&!(L.side&&camera.position.x-controls.target.x<-0.5*camera.position.distanceTo(controls.target));
+    L.d.hidden=!vis; if(!vis)continue;
+    const kk=w<600?.55:1; L.ddx=Math.abs(L.dx)*kk*(L.sx<cx?-1:1); L.ddy=Math.abs(L.dy)*kk*(L.sy<cy?-1:1);
+    L.w=L.sp.offsetWidth; L.h=L.sp.offsetHeight||24;
+    L.px=Math.min(Math.max(L.sx+L.ddx-(L.ddx<0?L.w:0),6),w-L.w-6); L.py=L.sy+L.ddy;
+    shown.push(L);
+  }
+  // nudge overlapping pills apart vertically, keeping each leader attached
+  shown.sort((p,q)=>p.py-q.py);
+  for(let i=0;i<shown.length;i++)for(let j=0;j<i;j++){const A=shown[j],Bq=shown[i];
+    if(Bq.px<A.px+A.w+4&&A.px<Bq.px+Bq.w+4&&Math.abs(Bq.py-A.py)<(A.h+Bq.h)/2+4)Bq.py=A.py+(A.h+Bq.h)/2+4;}
+  for(const L of shown){
+    const dx=(L.px+(L.ddx<0?L.w:0))-L.sx, dy=L.py-L.sy;
+    L.d.style.left=L.sx+'px'; L.d.style.top=L.sy+'px';
+    L.sp.style.left=(L.px-L.sx)+'px'; L.sp.style.top=dy+'px';
+    L.ln.style.width=Math.hypot(dx,dy)+'px'; L.ln.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+  }
+  requestAnimationFrame(tick);
+}
+}
+</script>
+
+</body>
+</html>
