@@ -129,6 +129,18 @@ a:hover {
   transition: background 0.15s ease;
 }
 
+.hero nav a.nav-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-left: 8px;
+}
+
+.hero nav a.nav-mark img {
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(141, 235, 170, 0.35);
+}
+
 .hero nav a:hover {
   background: rgba(255, 255, 255, 0.3);
   color: #ffffff;
@@ -304,4 +316,15 @@ footer {
     flex-direction: column;
     gap: 4px;
   }
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.footer-brand img {
+  border-radius: 6px;
 }

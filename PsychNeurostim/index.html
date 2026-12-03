@@ -93,7 +93,8 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.stage{height:62vh;min-height:360px}.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.notes{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.gizmo{left:auto;right:0;top:auto;bottom:0;width:180px;height:135px}.edge[data-e=b]{left:10px;bottom:12px;transform:none}.gcap{display:none}.panel{grid-template-columns:minmax(0,1fr)}.views{max-width:100%;left:10px;justify-content:flex-start}.hint{display:none}}
 [hidden]{display:none!important}
-.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute);text-decoration:none}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;color:var(--mute);text-decoration:none}
+.back img{border-radius:5px;flex:none}
 .back:hover{color:var(--ink);text-decoration:underline}
 </style>
 </head>
@@ -101,7 +102,7 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
 
 
 <div class="band">
-  <a class="back" href="../">← Ilya Verzhbinsky</a>
+  <a class="back" href="../"><img src="../favicon.svg" alt="" width="24" height="24">← Ilya Verzhbinsky</a>
   <h1>PsychNeurostim</h1>
   <p class="lede">An interactive sketch of where implanted and noninvasive depression and OCD neuromodulation act. The RICE layer shows a wireless 4-channel implant in a 2 mm burr hole over left DLPFC: a subdural strip delivers iTBS and a depth electrode records. Here the depth electrode is drawn to sgACC as an illustrative target. The model compares it with typical OCD DBS, the TRANSCEND SCC-DBS trial, and common TMS targets.</p>
 
