@@ -129,15 +129,17 @@ a:hover {
   transition: background 0.15s ease;
 }
 
-.hero nav a.nav-mark {
-  display: inline-flex;
+.portrait {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding-left: 8px;
+  gap: 14px;
+  flex: 0 0 120px;
 }
 
-.hero nav a.nav-mark img {
-  border-radius: 4px;
+.portrait-mark {
+  display: block;
+  border-radius: 8px;
   box-shadow: 0 0 0 1px rgba(141, 235, 170, 0.35);
 }
 
