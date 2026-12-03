@@ -42,7 +42,7 @@ body {
 }
 
 .container {
-  max-width: 760px;
+  max-width: 1300px;
   margin: 0 auto;
   padding: 0 var(--side-pad);
 }
@@ -150,7 +150,7 @@ section h3 {
 }
 
 .card {
-  flex: 0 0 260px;
+  flex: 1 0 260px;
   scroll-snap-align: start;
   background: var(--card-bg);
   border: 1px solid var(--border);
