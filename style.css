@@ -196,6 +196,26 @@ section h3 {
   color: var(--muted);
 }
 
+.cv-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 56px;
+}
+
+.cv-col > h3:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 860px) {
+  .cv-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cv-col + .cv-col > h3:first-child {
+    margin-top: 24px;
+  }
+}
+
 .timeline {
   list-style: none;
   padding: 0;
