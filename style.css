@@ -137,6 +137,8 @@ a:hover {
 
 .hero h1.name-mark img {
   flex: none;
+  position: relative;
+  top: -1px; /* centre the icon on the name's cap height, not its line box */
   border-radius: 11px;
   box-shadow: 0 0 0 1px rgba(141, 235, 170, 0.35);
 }
@@ -150,6 +152,7 @@ a:hover {
   .hero h1.name-mark img {
     width: 40px;
     height: 40px;
+    top: -2px;
     border-radius: 9px;
   }
 }
