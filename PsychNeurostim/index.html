@@ -93,6 +93,41 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.stage{height:62vh;min-height:360px}.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.notes{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.gizmo{left:auto;right:0;top:auto;bottom:0;width:180px;height:135px}.edge[data-e=b]{left:10px;bottom:12px;transform:none}.gcap{display:none}.panel{grid-template-columns:minmax(0,1fr)}.views{max-width:100%;left:10px;justify-content:flex-start}.hint{display:none}}
 [hidden]{display:none!important}
+.cat{display:flex;flex-direction:column;gap:12px}
+.cath{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:12px;padding:2px 2px 10px;border-bottom:2px solid var(--ink)}
+.cath:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
+.cath .ov{grid-column:1;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.cath .ct{grid-column:1;font-size:22px;font-weight:600;line-height:1.15;color:var(--ink)}
+.cath .cs{grid-column:2;grid-row:1/3;align-self:end;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.cath .cs::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.cath[aria-expanded=false] .cs::after{transform:rotate(-45deg)}
+.catb{display:flex;flex-direction:column;gap:18px}
+.cath[aria-expanded=false]+.catb{display:none}
+.net .sub{font-size:13.5px;color:var(--mute);margin:-4px 0 10px;line-height:1.45}.net .sub a{color:var(--ink)}
+.nctl{margin:8px 0 4px}
+.nctl[aria-disabled=true]{opacity:.45;pointer-events:none}
+.occ{display:flex;flex-direction:column;gap:4px;margin:2px 0 6px}
+.ob{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:82px 1fr 40px;align-items:center;gap:10px;padding:5px 6px;border-radius:6px;font-size:13.5px;border:1px solid transparent}
+.ob[aria-pressed=true]{border-color:var(--rule);background:var(--bg)}
+.ob:focus-visible{outline:2px solid var(--ink)}
+.ob .bar{position:relative;height:10px;border-radius:3px;background:#2fc4c9;overflow:hidden}
+.ob .bar i{position:absolute;left:0;top:0;bottom:0;background:#e8574a;border-right:2px solid var(--panel)}
+.ob .ph{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px;display:none}
+.ob[aria-pressed=true] .ph{display:block}
+.occh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin:4px 6px 2px}.occh i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin:0 4px 0 8px;vertical-align:-1px}
+.ob .pc{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.nnow{font-size:13.5px;margin:6px 0 0;color:var(--ink);min-height:1.4em}
+.nleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:2px 0 4px}
+.nleg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.nleg i{width:12px;height:12px;border-radius:3px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
+.nleg i.st{background:repeating-linear-gradient(135deg,var(--c) 0 3px,#f3f1ea 3px 6px)}
+.nf{margin:10px 0 0;padding:10px 0 0 18px;border-top:1px solid var(--rule);font-size:13.5px;line-height:1.45;color:var(--mute)}
+.nf li{margin:0 0 6px}.nf li::marker{color:var(--rule)}.nf a{color:var(--ink)}
+.tbars{margin:10px 0 2px}
+.tr{display:grid;grid-template-columns:118px 1fr 40px;align-items:center;gap:8px;font-size:13.5px;margin:3px 0}
+.tl{color:var(--ink)}.tr b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.tb{height:10px;border-radius:3px;background:var(--rule);overflow:hidden}.tb i{display:block;height:100%;background:var(--c);border-radius:0 4px 4px 0}
+.tcap{font-size:12.5px;color:var(--mute);margin:6px 0 0}
 .eleg{position:absolute;z-index:3;right:12px;bottom:34px;width:250px;background:rgba(13,18,21,.84);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:8px 10px 9px;color:#dfe8eb;font-size:12.5px;line-height:1.4;pointer-events:none}
 .eleg b{font-weight:600;display:block;margin-bottom:6px}
 .ebar{height:10px;border-radius:3px;background:linear-gradient(90deg,#1c3a9e 0%,#3d6bff 33%,#8fb0ff 66%,#f5f7ff 100%);position:relative}
@@ -159,9 +194,11 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
     </div>
 
     <div class="panel">
+      <section class="cat">
+        <button class="cath" aria-expanded="true" aria-controls="catStim"><span class="ov">Category</span><span class="ct">Stimulation</span><span class="cs">Implants, DBS, TMS, readout</span></button>
+        <div class="catb" id="catStim">
       <div class="box">
-        <h2>Layers</h2>
-        <label class="layer"><input type="checkbox" id="L-brain" checked><span class="sw" style="--c:#c9d4d8"></span>Brain surface (glass)</label>
+        <h2>Devices and targets</h2>
         <div class="lg">
           <label class="layer master"><input type="checkbox" id="M-rice" checked><span class="sw" style="--c:var(--stim)"></span>RICE implant: DLPFC iTBS, sgACC recording</label>
           <div class="subs">
@@ -226,8 +263,95 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
         <svg class="rdchart" id="rdchart" viewBox="0 0 360 172" role="img" aria-label="Schematic: pulse-evoked high-frequency activity falls below its pre-iTBS level for about a minute after iTBS, then rises above it by about four minutes."></svg>
         <p class="rdcap">Schematic of Fig. 6c in <a href="https://doi.org/10.64898/2026.09.15.26363149" target="_blank" rel="noopener">Solomon et al. 2026</a> (preprint): intracranial iTBS in 8 patients, measured in channels strongly connected to the stimulated site. Shape only; there is no y scale. The drop deepened over 3 sessions. With TMS-delivered iTBS in 3 patients, the change ran in the same direction but was not significant as a group.</p>
       </div>
+        </div>
+      </section>
+      <section class="cat">
+        <button class="cath" aria-expanded="true" aria-controls="catNet"><span class="ov">Category</span><span class="ct">Networks</span><span class="cs">Circuits linked to depression</span></button>
+        <div class="catb" id="catNet">
+      <div class="box net">
+        <h2>Hippocampal state switching</h2>
+        <p class="sub"><a href="https://doi.org/10.64898/2026.10.11.26365174" target="_blank" rel="noopener">Elbau et al. 2026</a> (preprint). The anterior&ndash;mid hippocampus alternates, minute to minute, between coupling with the default mode network and with the somatomotor network.</p>
+        <div class="lg">
+          <label class="layer master"><input type="checkbox" id="M-hip"><span class="sw" style="--c:linear-gradient(90deg,#e8574a 50%,#2fc4c9 50%)"></span>Show on the brain</label>
+          <div class="subs">
+            <label class="layer"><input type="checkbox" data-g="nDMN" data-m="hip"><span class="sw" style="--c:#e8574a"></span>Default mode network (Yeo-17)</label>
+            <label class="layer"><input type="checkbox" data-g="nSM" data-m="hip"><span class="sw" style="--c:#2fc4c9"></span>Somatomotor network (Yeo-17)</label>
+            <label class="layer"><input type="checkbox" data-g="nHip" data-m="hip"><span class="sw" style="--c:#e9dcc8"></span>Hippocampus and its coupling</label>
+          </div>
+        </div>
+        <div class="nctl" id="hipctl">
+          <div class="seg" id="hipstate" role="group" aria-label="Hippocampal state">
+            <button data-st="dmn" aria-pressed="false">DMN state</button>
+            <button data-st="sm" aria-pressed="false">SM state</button>
+            <button data-st="alt" aria-pressed="true">Alternate</button>
+          </div>
+          <p class="occh"><span>Time in the DMN state</span><span><i style="--c:#e8574a"></i>DMN <i style="--c:#2fc4c9"></i>SM</span></p>
+          <div class="occ" id="occ" role="group" aria-label="Time spent in each state">
+            <button class="ob" data-g="hc" aria-pressed="true"><span class="on">Healthy</span><span class="bar"><i style="width:56%"></i><b class="ph"></b></span><span class="pc">56%</span></button>
+            <button class="ob" data-g="mdd" aria-pressed="false"><span class="on">Depression</span><span class="bar"><i style="width:67%"></i><b class="ph"></b></span><span class="pc">67%</span></button>
+          </div>
+          <p class="nnow" id="hipnow" aria-live="polite"></p>
+        </div>
+        <ul class="nf">
+          <li>People with depression spent more time in the DMN state: 67% vs 56% (124 patients, 23 controls; p = 1.4 &times; 10<sup>&minus;4</sup>).</li>
+          <li>ECT shifted coupling toward the SM state, most in responders (30 patients). Week-to-week DMN-state time tracked depression scores in 3 people scanned up to 62 times.</li>
+          <li>In 3 patients with stereo-EEG in a closed-loop DBS trial, right hippocampus&ndash;DMN theta synchrony tracked depression ratings hour to hour (&rho; = 0.31&ndash;0.47).</li>
+        </ul>
+      </div>
+      <div class="box net">
+        <h2>Salience network expansion</h2>
+        <p class="sub"><a href="https://doi.org/10.1038/s41586-024-07805-2" target="_blank" rel="noopener">Lynch et al. 2024</a>, Nature. In most people with depression the frontostriatal salience network takes up nearly twice as much cortex.</p>
+        <div class="lg">
+          <label class="layer master"><input type="checkbox" id="M-sal"><span class="sw" style="--c:#f3f1ea"></span>Show on the brain</label>
+          <div class="subs">
+            <label class="layer"><input type="checkbox" data-g="nSal" data-m="sal"><span class="sw" style="--c:#f3f1ea"></span>Salience network: LPFC, ACC, anterior insula</label>
+            <label class="layer"><input type="checkbox" data-g="nStr" data-m="sal"><span class="sw" style="--c:#d8d2c4"></span>Striatal nodes: NAc, caudate, putamen</label>
+            <label class="layer"><input type="checkbox" data-g="nSalFC" data-m="sal"><span class="sw" style="--c:linear-gradient(90deg,#ff9a5c 50%,#ff6fae 50%)"></span>Links that track anhedonia and anxiety</label>
+          </div>
+        </div>
+        <div class="nctl" id="salctl">
+          <div class="seg" id="salview" role="group" aria-label="Salience network view">
+            <button data-v="hc" aria-pressed="false">Healthy average</button>
+            <button data-v="mdd" aria-pressed="true">Depression, expanded</button>
+          </div>
+          <div class="nleg"><span><i style="--c:#f3f1ea"></i>Salience network</span><span><i class="st" style="--c:#e8574a"></i>Taken from default mode</span><span><i class="st" style="--c:#f2cf4a"></i>from frontoparietal</span><span><i class="st" style="--c:#a77bff"></i>from cingulo-opercular</span></div>
+          <p class="nnow" id="salnow"></p>
+        </div>
+        <ul class="nf">
+          <li>Salience network: 5.49% of cortex in depression vs 3.17% in healthy controls (Cohen&rsquo;s d = 1.99), replicated in three more samples.</li>
+          <li>Growth came mostly from border shifts into the default mode, frontoparietal and cingulo-opercular networks, in three distinct modes.</li>
+          <li>The size was stable over 1.5 years, unaffected by mood or by TMS, and already larger in children who later developed depression.</li>
+          <li>Within individuals, NAc&ndash;ACC salience connectivity tracked anhedonia (r = &minus;0.37 and &minus;0.49) and predicted it about a week ahead in one person. NAc&ndash;anterior insula connectivity tracked anxiety (r = &minus;0.29 and &minus;0.45).</li>
+        </ul>
+      </div>
+      <div class="box net">
+        <h2>Dysphoric vs anxiosomatic circuits</h2>
+        <p class="sub"><a href="https://doi.org/10.1038/s41380-026-03535-1" target="_blank" rel="noopener">Taylor et al. 2026</a>, Mol Psychiatry. A randomized trial of TMS at two connectome-derived targets in 40 adults with depression and anxiety.</p>
+        <div class="lg">
+          <label class="layer master"><input type="checkbox" id="M-tay"><span class="sw" style="--c:linear-gradient(90deg,#5b8cff 50%,#ff5d6c 50%)"></span>Show on the brain</label>
+          <div class="subs">
+            <label class="layer"><input type="checkbox" data-g="nTayD" data-m="tay"><span class="sw" style="--c:#5b8cff"></span>Dysphoric target, MNI (&minus;32, 44, 34)</label>
+            <label class="layer"><input type="checkbox" data-g="nTayA" data-m="tay"><span class="sw" style="--c:#ff5d6c"></span>Anxiosomatic target, MNI (0, 48, 46)</label>
+          </div>
+        </div>
+        <div class="tbars" role="img" aria-label="Improvement after 30 sessions. Depression (BDI): 54% at the dysphoric target, 55% at the anxiosomatic target. Anxiety (BAI): 36% dysphoric, 58% anxiosomatic.">
+          <div class="tr"><span class="tl">Depression (BDI)</span><span class="tb"><i style="width:54%;--c:#5b8cff"></i></span><b>54%</b></div>
+          <div class="tr"><span class="tl"></span><span class="tb"><i style="width:55%;--c:#ff5d6c"></i></span><b>55%</b></div>
+          <div class="tr"><span class="tl">Anxiety (BAI)</span><span class="tb"><i style="width:36%;--c:#5b8cff"></i></span><b>36%</b></div>
+          <div class="tr"><span class="tl"></span><span class="tb"><i style="width:58%;--c:#ff5d6c"></i></span><b>58%</b></div>
+          <p class="tcap">Improvement after 30 sessions of 10 Hz TMS at 120% rMT. Blue: dysphoric target; red: anxiosomatic target.</p>
+        </div>
+        <ul class="nf">
+          <li>Both targets improved depression equally. Anxiety improved more at the anxiosomatic target (p = 0.03), independent of depression change.</li>
+          <li>The dysphoric target did better on the suicidality item. People whose anxiety was more severe at baseline gained more from the anxiosomatic target.</li>
+          <li>The dysphoric target sits about 14 mm from this page&rsquo;s sgACC-anticorrelation site. The full circuit maps are public on <a href="https://neurovault.org/images/787858/" target="_blank" rel="noopener">NeuroVault</a>; only the two trial targets are drawn here.</li>
+        </ul>
+      </div>
+        </div>
+      </section>
       <div class="box">
-        <h2>Cortical parcels</h2>
+        <h2>Brain and cortical parcels</h2>
+        <label class="layer"><input type="checkbox" id="L-brain" checked><span class="sw" style="--c:#c9d4d8"></span>Brain surface (glass)</label>
         <div class="seg" id="scheme">
           <button data-s="off" aria-pressed="false">Off</button>
           <button data-s="dk" aria-pressed="true">Desikan-Killiany, RMF split</button>
@@ -287,6 +411,10 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
         <li>All of these patients had epilepsy, samples are small, and the sgACC and single-neuron correlations rest on one or two people. Treat the readout as a map of reported findings, not as a prediction for any one patient.</li>
         <li><b>Full E-field.</b> The same coil model, evaluated everywhere rather than thresholded: field strength across both hemispheres as a percentage of the cortical peak, with contour lines at 25, 50 and 75% (the 50% line outlines the half-max patch above). The direction marks show how the induced field runs along the cortex; a biphasic pulse reverses it within each pulse, so they show orientation, not sign. The cross-section is a slice through the target along the line joining the coil's two wings. This primary-field model leaves out the charge that builds up at tissue boundaries, so it likely overstates the field far from the coil; values it gives at sgACC and amygdala (about 9% and 8% of peak) should be read as an upper bound. At the other DLPFC targets the model gives about 78% of peak at Beam F3, 64% at the 5-cm site and 87% at the RICE strip target. The Cross-section button turns the camera to face the slice.</li>
         <li><b>Action-potential threshold.</b> The amber boundary marks where the modelled field drops below the strength needed to make neurons fire directly from one pulse. It assumes the threshold equals the field at the motor hotspot at resting motor threshold, and that the target gets the same peak field as the motor hotspot at the same machine output. At a dose of X% of motor threshold, cortex then fires directly wherever the field is at least 100/X % of the peak (83% at 120%). Measured thresholds at the motor hotspot are about 50&ndash;70 V/m in one modelling study (<a href="https://doi.org/10.1162/imag_a_00106" target="_blank" rel="noopener">Numssen et al. 2024</a>) and about 100&ndash;120 V/m in another (<a href="https://doi.org/10.1002/hbm.70550" target="_blank" rel="noopener">Kim et al. 2026</a>); expressing the boundary relative to motor threshold avoids choosing between them. In models, the lowest-threshold elements are layer 5 axon terminals in gyral crowns, and activation follows field strength rather than its direction (<a href="https://doi.org/10.1016/j.brs.2019.10.002" target="_blank" rel="noopener">Aberra et al. 2020</a>). DLPFC usually lies deeper below the scalp than the motor hotspot, which would shrink the area shown. Tissue outside the line can still be affected through its connections, which is what the TMS&ndash;iEEG readout shows.</li>
+        <li><b>Networks.</b> Network maps use the 17-network parcellation of <a href="https://doi.org/10.1152/jn.00338.2011" target="_blank" rel="noopener">Yeo et al. 2011</a> on this fsaverage5 surface, taken from the network labels of the <a href="https://doi.org/10.1093/cercor/bhx179" target="_blank" rel="noopener">Schaefer et al. 2018</a> parcellation. Default mode is Default A&ndash;C plus temporal-parietal; somatomotor is SomMot A&ndash;B. These are group-average stand-ins for the individual precision maps the studies used.</li>
+        <li><b>Hippocampal states.</b> From <a href="https://doi.org/10.64898/2026.10.11.26365174" target="_blank" rel="noopener">Elbau et al. 2026</a>, a preprint. In the DMN state the hippocampus couples most to retrosplenial and medial parietal cortex; in the SM state, to motor and premotor cortex. The coupling lines are drawn to those regions and are not measured connections. The alternation cycle is a fixed 7-second loop that splits time by each group&rsquo;s average DMN-state occupancy (56% healthy, 67% depression); the real switches happen over minutes and vary in length.</li>
+        <li><b>Salience expansion.</b> From <a href="https://doi.org/10.1038/s41586-024-07805-2" target="_blank" rel="noopener">Lynch et al. 2024</a>. Their salience network was mapped in each person; the healthy view here uses its closest Yeo-17 group equivalent (SalVentAttnB: lateral prefrontal, anterior insula and dorsal ACC), which covers about 3.5% of the left and 5.1% of the right cortex. The depression view is an illustration, not data: it grows that map by 73% at its borders into neighbouring default-mode, frontoparietal and cingulo-opercular (here SalVentAttnA) territory, sparing sensory and motor cortex as the paper describes. On the left, the added area comes 38% from default mode, 33% frontoparietal and 28% cingulo-opercular. Real expansions are individual and fall into three distinct modes. Striatal nodes are approximate spheres.</li>
+        <li><b>Taylor targets.</b> From <a href="https://doi.org/10.1038/s41380-026-03535-1" target="_blank" rel="noopener">Taylor et al. 2026</a>. The MNI targets are snapped to the nearest point on this surface (about 4&ndash;5 mm away). The percentages are the improvements reported in the abstract; the results section gives medians of 60% vs 31% for anxiety.</li>
         <li>Rostral middle frontal is split by HCP-MMP (Glasser 2016) area membership, with areas grouped into 8 sets. At fsaverage5 resolution, borders are approximate to within a few millimetres.</li>
       </ul>
     </div>
@@ -385,6 +513,10 @@ buckner2008:['Buckner et al. 2008','Ann N Y Acad Sci',"The brain's default netwo
 sheline2009:['Sheline et al. 2009','PNAS','The default mode network and self-referential processes in depression','10.1073/pnas.0812686106'],
 solomon2024:['Solomon et al. 2024','Brain Stimul','TMS provokes target-dependent intracranial rhythms across human cortical and subcortical sites','10.1016/j.brs.2024.05.014'],
 solomon2026sg:['Solomon et al. 2026','Brain Stimul','DLPFC TMS suppresses high-frequency neural activity in the human sgACC','10.1016/j.brs.2025.11.012'],
+elbau2026:['Elbau et al. 2026','medRxiv (preprint)','Discrete cortico-hippocampal circuit states underlie mood state transitions in depression','10.64898/2026.10.11.26365174'],
+lynch2024:['Lynch et al. 2024','Nature','Frontostriatal salience network expansion in individuals in depression','10.1038/s41586-024-07805-2'],
+taylor2026:['Taylor et al. 2026','Mol Psychiatry','Circuit-targeted modulation of anxiety symptoms in individuals with major depression: a randomized head-to-head TMS trial','10.1038/s41380-026-03535-1'],
+schaefer2018:['Schaefer et al. 2018','Cereb Cortex','Local-global parcellation of the human cerebral cortex from intrinsic functional connectivity MRI','10.1093/cercor/bhx179'],
 dickey2026:['Dickey et al. 2026','PNAS','Transcranial magnetic stimulation to the dorsolateral prefrontal cortex modulates single-neuron activity in humans','10.1073/pnas.2610803123']
 };
 const INFO={
@@ -469,7 +601,7 @@ const dl=new THREE.DirectionalLight(0xffffff,.8); dl.position.set(-1,1,2); scene
 // circuit lives in a second scene drawn after a depth clear, so it is never hidden by the cortex
 const scene2=new THREE.Scene(); scene2.add(new THREE.AmbientLight(0xffffff,.55)); const dl2=dl.clone(); scene2.add(dl2);
 renderer.autoClear=false;
-const groups={}; ['brain','rTgt','strip','lead','hw','amy','net','dTgt','dLead','dHole','tTgt','tTract','tLead','tHole','m5','mF3','mAC','mCoil','mEcx','mEvol','mEmap','mEdir','mEsec','mEthr','xRead'].forEach(k=>{groups[k]=new THREE.Group();(k==='brain'?scene:scene2).add(groups[k])});
+const groups={}; ['brain','rTgt','strip','lead','hw','amy','net','dTgt','dLead','dHole','tTgt','tTract','tLead','tHole','m5','mF3','mAC','mCoil','mEcx','mEvol','mEmap','mEdir','mEsec','mEthr','xRead','nDMN','nSM','nHip','nSal','nStr','nSalFC','nTayD','nTayA'].forEach(k=>{groups[k]=new THREE.Group();(k==='brain'?scene:scene2).add(groups[k])});
 const labels=[];
 function label(text,pos,color,group,dx,dy){const d=document.createElement('div');d.className='lbl';d.style.setProperty('--c',color);
   const len=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
@@ -511,6 +643,13 @@ const thrMat=new THREE.ShaderMaterial({
   vertexShader:'attribute float ef;varying float vE;void main(){vE=ef;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader:'uniform float uT;varying float vE;void main(){float fw=max(fwidth(vE),1e-4);float ln=1.0-smoothstep(0.0,2.6*fw,abs(vE-uT));float fill=vE>=uT?0.16:0.0;if(ln<0.02&&fill==0.0)discard;vec3 c=vec3(1.0,0.784,0.271);gl_FragColor=vec4(mix(c*0.95,c,ln),max(fill,ln));}',
   transparent:true,depthWrite:false,side:THREE.DoubleSide});
+// network paint: nw = 1 SAL, 2 DMN, 3 FP, 4 CO, 5 SM; sx = 1 salience core, 2/3/4 territory added from DMN/FP/CO (schematic expansion)
+const NETC={dmn:'#e8574a',sm:'#2fc4c9',sal:'#f3f1ea',fp:'#f2cf4a',co:'#a77bff'};
+const netMat=new THREE.ShaderMaterial({
+  uniforms:{uDMN:{value:0},uSM:{value:0},uSal:{value:0},uExp:{value:1},cD:{value:new THREE.Color(NETC.dmn)},cS:{value:new THREE.Color(NETC.sm)},cA:{value:new THREE.Color(NETC.sal)},cF:{value:new THREE.Color(NETC.fp)},cC:{value:new THREE.Color(NETC.co)}},
+  vertexShader:'attribute float nwf;attribute float sxf;varying float vNw;varying float vSx;varying vec3 vN;varying vec3 vV;void main(){vNw=nwf;vSx=sxf;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform float uDMN;uniform float uSM;uniform float uSal;uniform float uExp;uniform vec3 cD;uniform vec3 cS;uniform vec3 cA;uniform vec3 cF;uniform vec3 cC;varying float vNw;varying float vSx;varying vec3 vN;varying vec3 vV;void main(){float l=abs(dot(normalize(vN),normalize(vV)));vec3 c=vec3(0.0);float a=0.0;if(uSal>0.5){if(vSx>0.5&&vSx<1.5){c=cA;a=0.92;}else if(uExp>0.5&&vSx>1.5){vec3 src=vSx<2.5?cD:(vSx<3.5?cF:cC);float st=step(0.5,fract((gl_FragCoord.x+gl_FragCoord.y)/9.0));c=mix(src,cA,st*0.85);a=0.9;}}if(a<0.01){if(vNw>1.5&&vNw<2.5&&uDMN>0.01){c=cD;a=0.78*uDMN;}else if(vNw>4.5&&vNw<5.5&&uSM>0.01){c=cS;a=0.78*uSM;}}if(a<0.01)discard;gl_FragColor=vec4(c*(0.6+0.48*l),a);}',
+  transparent:true,depthWrite:false,side:THREE.DoubleSide});
 function ramp(x){const S=[[0,[.110,.227,.620]],[.33,[.239,.420,1]],[.66,[.561,.690,1]],[1,[.961,.969,1]]];for(let i=1;i<S.length;i++)if(x<=S[i][0]||i===S.length-1){const t=Math.max(0,Math.min(1,(x-S[i-1][0])/(S[i][0]-S[i-1][0])));return S[i-1][1].map((a,j)=>a+(S[i][1][j]-a)*t)}}
 
 function hemi(h){
@@ -541,7 +680,7 @@ const enabled={dk:[],yeo:[]}, FL={dk:{},yeo:{}};
 getJSON('brain.json').then(D=>{
   load.remove();
   const P=D.pts, entry=V(P.entry), sg=V(P.sg), sgTip=V(P.sgTip), am=V(P.am), dlp=V(P.dlpfc), nrm=V(P.dlpfcN);
-  const mk=(h,key)=>{const g=hemi(h),G=new THREE.Group();const a=new THREE.Mesh(g,glass),b=new THREE.Mesh(g,preMat),c=new THREE.Mesh(g,parcMat),d=new THREE.Mesh(g,rdMat),e=new THREE.Mesh(g,efMat),t=new THREE.Mesh(g,thrMat);a.renderOrder=1;c.renderOrder=3;d.renderOrder=4;e.renderOrder=5;t.renderOrder=6;d.visible=false;e.visible=false;t.visible=false;G.add(b,a,c,d,e,t);G.userData={h:key,g,parc:c,rd:d,ef:e,thr:t};return G};
+  const mk=(h,key)=>{const g=hemi(h),G=new THREE.Group();const a=new THREE.Mesh(g,glass),b=new THREE.Mesh(g,preMat),c=new THREE.Mesh(g,parcMat),d=new THREE.Mesh(g,rdMat),e=new THREE.Mesh(g,efMat),t=new THREE.Mesh(g,thrMat),n=new THREE.Mesh(g,netMat);a.renderOrder=1;c.renderOrder=3;d.renderOrder=4;n.renderOrder=4;e.renderOrder=5;t.renderOrder=6;d.visible=false;e.visible=false;t.visible=false;n.visible=false;G.add(b,a,c,d,e,t,n);G.userData={h:key,g,parc:c,rd:d,ef:e,thr:t,net:n};return G};
   hemL=mk(D.L,'L'); hemR=mk(D.R,'R');
   PARC=D.parc;
   for(const k of ['dk','yeo']){enabled[k]=PARC[k].names.map(()=>true);FL[k].L=faceLabels(D.L.f,PARC[k].L);FL[k].R=faceLabels(D.R.f,PARC[k].R);}
@@ -665,6 +804,7 @@ getJSON('brain.json').then(D=>{
   }
 
   buildReadout(D);
+  buildNetworks(D);
 
   // full modelled E-field (same coil model as the half-max layers): cortex heat map, direction marks, cross-section
   { const F=D.pts.tmsE.full;
@@ -754,12 +894,12 @@ function thrUpdate(){
   if(thrLabel)thrLabel.sp.textContent=none?'No direct firing at '+I+'% rMT':'Fires directly: ~'+cmT+' cm² at '+I+'% rMT';
 }
 document.getElementById('thrI').addEventListener('input',()=>{thrUpdate();if(secPaint)secPaint();});
-function applySubs(){subBoxes.forEach(b=>{groups[b.dataset.g].visible=b.checked});['rice','dbs','tr','tms'].forEach(syncMaster);efSync();}
+function applySubs(){subBoxes.forEach(b=>{groups[b.dataset.g].visible=b.checked});['rice','dbs','tr','tms','hip','sal','tay'].forEach(syncMaster);efSync();netSync();}
 let secPaint=null, thrFace=null, thrLabel=null;
 function thrLevel(){return 100/(+document.getElementById('thrI').value)}
-function efSync(){const efOn=groups.mEmap.visible||groups.mEsec.visible;for(const m of [hemL,hemR])if(m&&m.userData.ef){m.userData.ef.visible=groups.mEmap.visible;m.userData.thr.visible=groups.mEthr.visible;m.userData.parc.visible=!rdOn&&!efOn;}document.getElementById('thrrow').hidden=!groups.mEthr.visible;if(secPaint)secPaint();thrUpdate();const vb=document.querySelector('#views button[data-v=sec]');if(vb)vb.hidden=!groups.mEsec.visible;const el=document.getElementById('eleg');if(el)el.hidden=!(groups.mEmap.visible||groups.mEsec.visible);}
+function efSync(){const efOn=groups.mEmap.visible||groups.mEsec.visible;for(const m of [hemL,hemR])if(m&&m.userData.ef){m.userData.ef.visible=groups.mEmap.visible;m.userData.thr.visible=groups.mEthr.visible;m.userData.parc.visible=!rdOn&&!efOn&&!netPaintOn();}document.getElementById('thrrow').hidden=!groups.mEthr.visible;if(secPaint)secPaint();thrUpdate();const vb=document.querySelector('#views button[data-v=sec]');if(vb)vb.hidden=!groups.mEsec.visible;const el=document.getElementById('eleg');if(el)el.hidden=!(groups.mEmap.visible||groups.mEsec.visible);}
 subBoxes.forEach(b=>b.addEventListener('change',applySubs));
-['rice','dbs','tr','tms'].forEach(m=>document.getElementById('M-'+m).addEventListener('change',e=>{subBoxes.filter(b=>b.dataset.m===m).forEach(b=>b.checked=e.target.checked);applySubs();}));
+['rice','dbs','tr','tms','hip','sal','tay'].forEach(m=>document.getElementById('M-'+m).addEventListener('change',e=>{subBoxes.filter(b=>b.dataset.m===m).forEach(b=>b.checked=e.target.checked);applySubs();}));
 applySubs();
 document.getElementById('op').addEventListener('input',e=>{glass.uniforms.uO.value=+e.target.value});
 const animBox=document.getElementById('anim'); if(reduce)animBox.checked=false;
@@ -995,6 +1135,90 @@ rdSetMode('theta');
    '<text x="2" y="16">Pulse-evoked HFA</text>';
 })();
 
+
+// ---------- Networks ----------
+// Elbau 2026: hippocampal DMN/SM state switching; Lynch 2024: salience network expansion; Taylor 2026: dysphoric vs anxiosomatic targets
+var hipState='alt', hipGrp='hc', salView='mdd', hipW=1, hipT0=0, hipLast=0;
+const OCC={hc:.56,mdd:.67}, HIP_P=7000;
+const hipTubes=[], hipBalls=[];
+function netPaintOn(){return !!(groups.nDMN.visible||groups.nSM.visible||groups.nSal.visible)}
+function buildNetworks(D){
+  const N=D.net;
+  for(const m of [hemL,hemR]){const H=m.userData.h,h=D[H],nw=N[H].nw,sx=N[H].sx,nf=h.f.length/3,A=new Float32Array(h.f.length),B=new Float32Array(h.f.length);
+    const pick=(a,b,c)=>a===b||a===c?a:(b===c?b:a);
+    for(let f=0;f<nf;f++){const i=h.f[3*f],j=h.f[3*f+1],k=h.f[3*f+2],c1=pick(nw[i],nw[j],nw[k]),
+      inS=[sx[i],sx[j],sx[k]].filter(x=>x>0).length>=2,c2=inS?pick(sx[i]||sx[j]||sx[k],sx[j]||sx[i],sx[k]||sx[i]):0;
+      A[3*f]=A[3*f+1]=A[3*f+2]=c1;B[3*f]=B[3*f+1]=B[3*f+2]=c2;}
+    m.userData.g.setAttribute('nwf',new THREE.Float32BufferAttribute(A,1));m.userData.g.setAttribute('sxf',new THREE.Float32BufferAttribute(B,1));}
+  // hippocampus (anterior-mid emphasis) and its coupling to each state's hubs, both hemispheres
+  for(const H of ['L','R']){const s=H==='R'?1:-1, right=H==='R';
+    const hip=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),new THREE.MeshLambertMaterial({color:0xe9dcc8,emissive:0x000000,transparent:true,opacity:.9}));
+    hip.position.set(27*s,-21,-14); hip.scale.set(4.8,13,5.2); hip.rotation.x=.38; groups.nHip.add(hip); hipBalls.push({m:hip,right});
+    const src=new THREE.Vector3(27*s,-15,-17), hb=N[H].hub;
+    for(const [k,st] of [['rsc','dmn'],['mpar','dmn'],['m1','sm'],['pm','sm']]){
+      const t=V(hb[k]), mid=src.clone().lerp(t,.5).add(new THREE.Vector3(-6*s,0,st==='dmn'?6:14));
+      const tb=tube([src,mid,t],.55,st==='dmn'?0xe8574a:0x2fc4c9,40); tb.material.transparent=true; tb.material.depthWrite=false; groups.nHip.add(tb);
+      const end=ball(t,1.8,st==='dmn'?0xe8574a:0x2fc4c9); end.material.transparent=true; groups.nHip.add(end);
+      hipTubes.push({m:tb,e:end,st,right});
+    }
+  }
+  const hl=N.L.hub;
+  label('Hippocampus',V([-27,-19,-16]),'#e9dcc8','nHip',-80,70);
+  label('Retrosplenial and medial parietal',V(hl.rsc),NETC.dmn,'nHip',-90,-50); labels[labels.length-1].on=()=>hipW>.5;
+  label('Motor and premotor',V(hl.m1),NETC.sm,'nHip',70,-60); labels[labels.length-1].on=()=>hipW<=.5;
+  // salience nodes and striatum
+  const sl=N.L.sal;
+  label('LPFC',V(sl.lpfc),NETC.sal,'nSal',-70,-40); label('ACC',V(sl.acc),NETC.sal,'nSal',60,-50); label('Anterior insula',V(sl.ai),NETC.sal,'nSal',-80,40);
+  const STR={nac:[10,12,-8],cd:[13,13,10],pu:[25,4,2]};
+  for(const H of ['L','R']){const s=H==='R'?1:-1, n0=groups.nStr.children.length, n1=groups.nSalFC.children.length;
+    for(const k in STR){const q=STR[k],b=ball(V([q[0]*s,q[1],q[2]]),k==='nac'?3.2:k==='pu'?4.2:3.6,0xd8d2c4);b.material.transparent=true;b.material.opacity=.85;if(k==='pu')b.scale.set(1,1.8,1.4);if(k==='cd')b.scale.set(1,1.6,1.3);groups.nStr.add(b);}
+    const nac=V([10*s,12,-8]), acc=V(N[H].sal.acc), ai=V(N[H].sal.ai);
+    for(const [t,col] of [[acc,0xff9a5c],[ai,0xff6fae]]){const mid=nac.clone().lerp(t,.5).add(new THREE.Vector3(0,4,6));const tb=tube([nac,mid,t],.7,col,40);groups.nSalFC.add(tb);groups.nSalFC.add(ball(t,1.6,col));}
+    if(H==='R')rightObjs.push(...groups.nStr.children.slice(n0),...groups.nSalFC.children.slice(n1));
+  }
+  label('NAc',V([-10,12,-8]),'#d8d2c4','nStr',-70,60); label('Putamen',V([-25,4,2]),'#d8d2c4','nStr',-80,10); label('Caudate',V([-13,13,10]),'#d8d2c4','nStr',-70,-30);
+  label('NAc–ACC: tracks anhedonia',V([-9,17,12]),'#ff9a5c','nSalFC',80,-40);
+  label('NAc–insula: tracks anxiety',V([-24,17,-5]),'#ff6fae','nSalFC',-90,30);
+  // Taylor 2026 trial targets, snapped to this surface
+  const T=N.tay;
+  const ring=(p,col,g)=>{const nrm=p.clone().sub(V([-16,14,8])).normalize();const r=new THREE.Mesh(new THREE.TorusGeometry(6,.7,8,40),new THREE.MeshBasicMaterial({color:col}));r.position.copy(p).addScaledVector(nrm,1.5);r.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),nrm);groups[g].add(r);groups[g].add(ball(p.clone().addScaledVector(nrm,1.5),2.4,col));};
+  ring(V(T.dys),0x5b8cff,'nTayD'); ring(V(T.anx),0xff5d6c,'nTayA');
+  label('Dysphoric target: depression',V(T.dys),'#5b8cff','nTayD',-90,-50);
+  label('Anxiosomatic target: anxiety',V(T.anx),'#ff5d6c','nTayA',70,-60);
+  netSync();
+}
+function netSync(){
+  for(const m of [hemL,hemR])if(m&&m.userData.net)m.userData.net.visible=netPaintOn();
+  netMat.uniforms.uSal.value=groups.nSal.visible?1:0; netMat.uniforms.uExp.value=salView==='mdd'?1:0;
+  const hipOn=groups.nDMN.visible||groups.nSM.visible||groups.nHip.visible, salOn=groups.nSal.visible;
+  document.getElementById('hipctl').setAttribute('aria-disabled',!hipOn); document.getElementById('salctl').setAttribute('aria-disabled',!salOn);
+  document.getElementById('salnow').textContent=salView==='mdd'?'Shown: the healthy-average network grown by 73% at its borders, the average expansion in depression. Striped areas show which network the cortex was taken from.':'Shown: the group-average salience network, as in healthy controls.';
+  for(const m of [hemL,hemR])if(m&&m.userData.parc)m.userData.parc.visible=!rdOn&&!(groups.mEmap.visible||groups.mEsec.visible)&&!netPaintOn();
+}
+function netUpdate(now){
+  const hipOn=groups.nDMN.visible||groups.nSM.visible||groups.nHip.visible;
+  if(!hipOn){hipLast=now;return;}
+  let target;
+  if(hipState==='dmn')target=1; else if(hipState==='sm')target=0;
+  else{ if(!hipT0)hipT0=now; const ph=((now-hipT0)%HIP_P)/HIP_P, occ=OCC[hipGrp]; target=ph<occ?1:0;
+    document.querySelectorAll('#occ .ob .ph').forEach(e=>e.style.left=(ph*100)+'%'); }
+  const dt=hipLast?Math.min(100,now-hipLast):16; hipLast=now; hipW+=(target-hipW)*Math.min(1,dt/220);
+  netMat.uniforms.uDMN.value=groups.nDMN.visible?(.25+.75*hipW):0; netMat.uniforms.uSM.value=groups.nSM.visible?(.25+.75*(1-hipW)):0;
+  const showR=views[current].r;
+  for(const t of hipTubes){const a=t.st==='dmn'?hipW:1-hipW;t.m.material.opacity=.15+.85*a;t.e.material.opacity=.2+.8*a;t.m.visible=t.e.visible=!t.right||showR;}
+  const cD=new THREE.Color(NETC.dmn),cS=new THREE.Color(NETC.sm);
+  for(const b of hipBalls){b.m.material.emissive.copy(cS).lerp(cD,hipW).multiplyScalar(.45);b.m.visible=!b.right||showR;}
+  const el=document.getElementById('hipnow'), st=hipW>.5?'DMN-coupled':'SM-coupled';
+  const txt=hipState==='alt'?'Now: '+st+' state. The cycle spends '+Math.round(OCC[hipGrp]*100)+'% of its time in the DMN state, as in '+(hipGrp==='hc'?'healthy controls':'depression')+'.':'Holding the '+st+' state.';
+  if(el.textContent!==txt)el.textContent=txt;
+}
+document.getElementById('hipstate').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hipState=b.dataset.st;hipT0=0;document.querySelectorAll('#hipstate button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+document.getElementById('occ').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;hipGrp=b.dataset.g;hipT0=0;if(hipState!=='alt'){hipState='alt';document.querySelectorAll('#hipstate button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.st==='alt'));}document.querySelectorAll('#occ .ob').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+document.getElementById('salview').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;salView=b.dataset.v;document.querySelectorAll('#salview button').forEach(x=>x.setAttribute('aria-pressed',x===b));netSync();});
+if(reduce){hipState='dmn';document.querySelectorAll('#hipstate button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.st==='dmn'));}
+// category headers collapse their contents
+document.querySelectorAll('.cath').forEach(b=>b.addEventListener('click',()=>b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')));
+
 const tmp=new THREE.Vector3(), t0=performance.now();
 function tick(now){
   if(tween){tween.t=Math.min(1,tween.t+.045);const e=1-Math.pow(1-tween.t,3);camera.position.lerpVectors(tween.from,tween.to,e);if(tween.t>=1)tween=null}
@@ -1010,6 +1234,7 @@ function tick(now){
     sgPatch.material.emissiveIntensity=.35+.45*s;
   }
   rdUpdate(now);
+  netUpdate(now);
   renderer.clear(); renderer.render(scene,camera); renderer.clearDepth(); renderer.render(scene2,camera);
   axesUpdate();
   const w=stage.clientWidth,h=stage.clientHeight;
