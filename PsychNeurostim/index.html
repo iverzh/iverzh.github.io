@@ -93,6 +93,13 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.stage{height:62vh;min-height:360px}.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.notes{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.gizmo{left:auto;right:0;top:auto;bottom:0;width:180px;height:135px}.edge[data-e=b]{left:10px;bottom:12px;transform:none}.gcap{display:none}.panel{grid-template-columns:minmax(0,1fr)}.views{max-width:100%;left:10px;justify-content:flex-start}.hint{display:none}}
 [hidden]{display:none!important}
+.eleg{position:absolute;right:12px;bottom:34px;width:250px;background:rgba(13,18,21,.84);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:8px 10px 9px;color:#dfe8eb;font-size:12.5px;line-height:1.4;pointer-events:none}
+.eleg b{font-weight:600;display:block;margin-bottom:6px}
+.ebar{height:10px;border-radius:3px;background:linear-gradient(90deg,#1c3a9e 0%,#3d6bff 33%,#8fb0ff 66%,#f5f7ff 100%);position:relative}
+.ebar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#fff;border-radius:1px}
+.etk{display:flex;justify-content:space-between;color:#93a3aa;font-variant-numeric:tabular-nums;margin-top:2px}
+.eat{margin-top:6px;color:#b9c6cc}
+@media(max-width:600px){.eleg{right:auto;left:10px;bottom:44px;width:160px;font-size:11.5px;padding:6px 8px}.eleg .eat{display:none}}
 .rd h2{display:flex;align-items:center;gap:8px}
 .rd .sub{font-size:13.5px;color:var(--mute);margin:-4px 0 10px;line-height:1.45}
 .rdctl{margin-top:8px}
@@ -138,7 +145,9 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
         <button data-v="front">Anterior</button>
         <button data-v="top">Superior</button>
         <button data-v="medial">Medial cut</button>
+        <button data-v="sec" hidden>Cross-section</button>
       </div>
+      <div class="eleg" id="eleg" hidden><b>Modelled E-field, % of cortical peak</b><div class="ebar"></div><div class="etk"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><div class="eat" id="eat"></div></div>
       <div class="card" id="card" hidden><button class="x" id="cardx" aria-label="Close">×</button><div id="cardb"></div></div>
       <svg class="gizmo" id="gizmo" viewBox="-100 -75 200 150" aria-label="Orientation axes"></svg>
       <div class="gcap">Medial and lateral refer to the left hemisphere</div>
@@ -187,6 +196,9 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
             <label class="layer"><input type="checkbox" data-g="mCoil" data-m="tms"><span class="sw" style="--c:#c98b4a"></span>Figure-8 coil over the anticorrelation site</label>
             <label class="layer"><input type="checkbox" data-g="mEcx" data-m="tms"><span class="sw" style="--c:#4d7dff"></span>Cortex at ≥ half-max E-field (est.)</label>
             <label class="layer"><input type="checkbox" data-g="mEvol" data-m="tms"><span class="sw" style="--c:#9fb8ff"></span>Half-max E-field volume (est.)</label>
+            <label class="layer"><input type="checkbox" data-g="mEmap" data-m="tms"><span class="sw" style="--c:linear-gradient(90deg,#1c3a9e 0%,#3d6bff 33%,#8fb0ff 66%,#f5f7ff 100%)"></span>Full E-field on cortex, % of peak (est.)</label>
+            <label class="layer"><input type="checkbox" data-g="mEdir" data-m="tms"><span class="sw" style="--c:#dbe6ff"></span>Field direction on cortex</label>
+            <label class="layer"><input type="checkbox" data-g="mEsec" data-m="tms"><span class="sw" style="--c:#6f8fff"></span>E-field cross-section under the coil</label>
           </div>
         </div>
       </div>
@@ -268,6 +280,7 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
         <li><b>TMS&ndash;iEEG readout.</b> Theta and gamma/HFA come from <a href="https://doi.org/10.1016/j.brs.2024.05.014" target="_blank" rel="noopener">Solomon et al. 2024</a>: 17 epilepsy patients with implanted electrodes, single TMS pulses to left DLPFC at Beam F3, compared with sham. Regions are coloured only in the windows where the paper reports a significant change, by atlas region (DKT) with both hemispheres pooled. The sgACC high-frequency drop is from <a href="https://doi.org/10.1016/j.brs.2025.11.012" target="_blank" rel="noopener">Solomon et al. 2026</a>, two patients (one stimulated on the right). Single neurons are from <a href="https://doi.org/10.1073/pnas.2610803123" target="_blank" rel="noopener">Dickey et al. 2026</a>: 185 units in 4 patients, firing compared with the moment before each pulse. Their curves are shapes drawn through the reported onset, peak and offset, and their brightness shows timing, not the share of neurons that responded.</li>
         <li>Uncoloured cortex means no significant change was reported at that moment, or the region was not sampled. Thalamus, putamen and the sgACC were not analysed in the theta and gamma/HFA study, so they are hidden in those views. Hippocampus, amygdala, thalamus and putamen are approximate ellipsoids. The pulse marker uses the Beam F3 coordinate these studies used, MNI (&minus;41.5, 41.1, 33.4), which sits lower and further forward than the F3 scalp-projection point in the TMS layer.</li>
         <li>All of these patients had epilepsy, samples are small, and the sgACC and single-neuron correlations rest on one or two people. Treat the readout as a map of reported findings, not as a prediction for any one patient.</li>
+        <li><b>Full E-field.</b> The same coil model, evaluated everywhere rather than thresholded: field strength across both hemispheres as a percentage of the cortical peak, with contour lines at 25, 50 and 75% (the 50% line outlines the half-max patch above). The direction marks show how the induced field runs along the cortex; a biphasic pulse reverses it within each pulse, so they show orientation, not sign. The cross-section is a slice through the target along the line joining the coil's two wings. This primary-field model leaves out the charge that builds up at tissue boundaries, so it likely overstates the field far from the coil; values it gives at sgACC and amygdala (about 9% and 8% of peak) should be read as an upper bound. At the other DLPFC targets the model gives about 78% of peak at Beam F3, 64% at the 5-cm site and 87% at the RICE strip target. The Cross-section button turns the camera to face the slice.</li>
         <li>Rostral middle frontal is split by HCP-MMP (Glasser 2016) area membership, with areas grouped into 8 sets. At fsaverage5 resolution, borders are approximate to within a few millimetres.</li>
       </ul>
     </div>
@@ -450,7 +463,7 @@ const dl=new THREE.DirectionalLight(0xffffff,.8); dl.position.set(-1,1,2); scene
 // circuit lives in a second scene drawn after a depth clear, so it is never hidden by the cortex
 const scene2=new THREE.Scene(); scene2.add(new THREE.AmbientLight(0xffffff,.55)); const dl2=dl.clone(); scene2.add(dl2);
 renderer.autoClear=false;
-const groups={}; ['brain','rTgt','strip','lead','hw','amy','net','dTgt','dLead','dHole','tTgt','tTract','tLead','tHole','m5','mF3','mAC','mCoil','mEcx','mEvol','xRead'].forEach(k=>{groups[k]=new THREE.Group();(k==='brain'?scene:scene2).add(groups[k])});
+const groups={}; ['brain','rTgt','strip','lead','hw','amy','net','dTgt','dLead','dHole','tTgt','tTract','tLead','tHole','m5','mF3','mAC','mCoil','mEcx','mEvol','mEmap','mEdir','mEsec','xRead'].forEach(k=>{groups[k]=new THREE.Group();(k==='brain'?scene:scene2).add(groups[k])});
 const labels=[];
 function label(text,pos,color,group,dx,dy){const d=document.createElement('div');d.className='lbl';d.style.setProperty('--c',color);
   const len=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
@@ -478,6 +491,15 @@ const rdMat=new THREE.ShaderMaterial({
   vertexShader:'attribute float dkl;uniform float uV[48];uniform float uG[48];varying vec3 vN;varying vec3 vV;varying float vR;varying float vG;void main(){vR=0.0;vG=0.0;if(dkl>-0.5){int i=int(dkl+0.5);vR=uV[i];vG=uG[i];}vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
   fragmentShader:'uniform vec3 uUp;uniform vec3 uDn;uniform float uO;varying vec3 vN;varying vec3 vV;varying float vR;varying float vG;void main(){float a=abs(vR);float l=abs(dot(normalize(vN),normalize(vV)));vec3 c;float al;if(a<0.03){if(vG<0.5)discard;c=vec3(0.66,0.71,0.73)*(0.6+0.5*l);al=0.2;}else{c=(vR>0.0?uUp:uDn)*(0.62+0.5*l);al=uO*(0.4+0.6*a);}gl_FragColor=vec4(c,al);}',
   transparent:true,depthWrite:false,side:THREE.DoubleSide});
+
+const RAMP_GLSL='vec3 ramp(float x){vec3 c0=vec3(.110,.227,.620),c1=vec3(.239,.420,1.),c2=vec3(.561,.690,1.),c3=vec3(.961,.969,1.);return x<.33?mix(c0,c1,x/.33):x<.66?mix(c1,c2,(x-.33)/.33):mix(c2,c3,(x-.66)/.34);}';
+const efMat=new THREE.ShaderMaterial({
+  uniforms:{uO:{value:.92}},
+  extensions:{derivatives:true},
+  vertexShader:'attribute float ef;varying float vE;varying vec3 vN;varying vec3 vV;void main(){vE=ef;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:RAMP_GLSL+'uniform float uO;varying float vE;varying vec3 vN;varying vec3 vV;float iso(float e,float lv,float wd){float fw=max(fwidth(e),1e-4);return 1.0-smoothstep(0.0,wd*fw,abs(e-lv));}void main(){if(vE<0.02)discard;float l=abs(dot(normalize(vN),normalize(vV)));vec3 c=ramp(vE)*(0.62+0.45*l);float a=uO*smoothstep(0.05,0.32,vE);float k=max(iso(vE,.25,1.2),iso(vE,.75,1.2))*0.55;float h=iso(vE,.5,2.0);c=mix(c,vec3(1.0),max(k,h));a=max(a,max(k,h)*0.95);gl_FragColor=vec4(c,a);}',
+  transparent:true,depthWrite:false,side:THREE.DoubleSide});
+function ramp(x){const S=[[0,[.110,.227,.620]],[.33,[.239,.420,1]],[.66,[.561,.690,1]],[1,[.961,.969,1]]];for(let i=1;i<S.length;i++)if(x<=S[i][0]||i===S.length-1){const t=Math.max(0,Math.min(1,(x-S[i-1][0])/(S[i][0]-S[i-1][0])));return S[i-1][1].map((a,j)=>a+(S[i][1][j]-a)*t)}}
 
 function hemi(h){
   const g=new THREE.BufferGeometry();
@@ -507,7 +529,7 @@ const enabled={dk:[],yeo:[]}, FL={dk:{},yeo:{}};
 getJSON('brain.json').then(D=>{
   load.remove();
   const P=D.pts, entry=V(P.entry), sg=V(P.sg), sgTip=V(P.sgTip), am=V(P.am), dlp=V(P.dlpfc), nrm=V(P.dlpfcN);
-  const mk=(h,key)=>{const g=hemi(h),G=new THREE.Group();const a=new THREE.Mesh(g,glass),b=new THREE.Mesh(g,preMat),c=new THREE.Mesh(g,parcMat),d=new THREE.Mesh(g,rdMat);a.renderOrder=1;c.renderOrder=3;d.renderOrder=4;d.visible=false;G.add(b,a,c,d);G.userData={h:key,g,parc:c,rd:d};return G};
+  const mk=(h,key)=>{const g=hemi(h),G=new THREE.Group();const a=new THREE.Mesh(g,glass),b=new THREE.Mesh(g,preMat),c=new THREE.Mesh(g,parcMat),d=new THREE.Mesh(g,rdMat),e=new THREE.Mesh(g,efMat);a.renderOrder=1;c.renderOrder=3;d.renderOrder=4;e.renderOrder=5;d.visible=false;e.visible=false;G.add(b,a,c,d,e);G.userData={h:key,g,parc:c,rd:d,ef:e};return G};
   hemL=mk(D.L,'L'); hemR=mk(D.R,'R');
   PARC=D.parc;
   for(const k of ['dk','yeo']){enabled[k]=PARC[k].names.map(()=>true);FL[k].L=faceLabels(D.L.f,PARC[k].L);FL[k].R=faceLabels(D.R.f,PARC[k].R);}
@@ -632,6 +654,33 @@ getJSON('brain.json').then(D=>{
 
   buildReadout(D);
 
+  // full modelled E-field (same coil model as the half-max layers): cortex heat map, direction marks, cross-section
+  { const F=D.pts.tmsE.full;
+    for(const m of [hemL,hemR]){const h=D[m.userData.h],vals=F[m.userData.h],a=new Float32Array(h.f.length);for(let k=0;k<h.f.length;k++)a[k]=vals[h.f[k]]/1000;m.userData.g.setAttribute('ef',new THREE.Float32BufferAttribute(a,1));}
+    // direction of the induced field along the cortex; the pulse is biphasic, so marks show orientation, not sign
+    const dir=F.dir, nd=dir.length/7, geo=new THREE.CylinderGeometry(.3,.3,1,6), im=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false}),nd);
+    const M4=new THREE.Matrix4(), q=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0), col=new THREE.Color();
+    for(let i=0;i<nd;i++){const o=7*i,m=dir[o+6],L=1.6+4.2*m;q.setFromUnitVectors(up,new THREE.Vector3(dir[o+3],dir[o+4],dir[o+5]));M4.compose(new THREE.Vector3(dir[o],dir[o+1],dir[o+2]),q,new THREE.Vector3(1,L,1));im.setMatrixAt(i,M4);col.setRGB(...ramp(Math.min(1,.35+.65*m)));im.setColorAt(i,col);}
+    groups.mEdir.add(im);
+    // cross-section through the target, spanned by the wing axis and the coil normal; blank outside the brain
+    const S=F.sec, data=new Uint8Array(S.nu*S.nw*4);
+    const crosses=(i,L)=>{const x=S.v[i]/255;if(S.v[i]<0)return false;const iu=i%S.nu;for(const j of [iu+1<S.nu?i+1:-1,i+S.nu<S.v.length?i+S.nu:-1]){if(j<0||S.v[j]<0)continue;if((x-L)*(S.v[j]/255-L)<=0&&x!==S.v[j]/255)return true;}return false;};
+    for(let i=0;i<S.v.length;i++){const x=S.v[i];if(x<0)continue;const v=x/255,c=ramp(v),h=crosses(i,.5),q=!h&&crosses(i,.25);const sm=Math.max(0,Math.min(1,(v-.04)/.4));
+      data[4*i]=h||q?255:c[0]*255;data[4*i+1]=h||q?255:c[1]*255;data[4*i+2]=h||q?255:c[2]*255;data[4*i+3]=255*(h?1:q?.6:.34+.62*sm*sm*(3-2*sm));}
+    const tex=new THREE.DataTexture(data,S.nu,S.nw,THREE.RGBAFormat); tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.LinearFilter; tex.needsUpdate=true;
+    const Wd=(S.nu-1)*S.step, Ht=(S.nw-1)*S.step, eu=V(S.eu), ew=V(S.ew), o=V(S.o);
+    { const nrm=new THREE.Vector3().crossVectors(eu,ew).normalize(); if(nrm.dot(new THREE.Vector3(-1,1,.3))<0)nrm.negate(); views.sec={d:[nrm.x,nrm.y,nrm.z],r:true}; }
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(Wd,Ht),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));
+    pl.matrixAutoUpdate=false; const ctr=o.clone().addScaledVector(eu,S.u0+Wd/2).addScaledVector(ew,S.w0+Ht/2);
+    pl.matrix.makeBasis(eu,ew,new THREE.Vector3().crossVectors(eu,ew)).setPosition(ctr); groups.mEsec.add(pl);
+    const fr=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([a,b])=>ctr.clone().addScaledVector(eu,a*Wd/2).addScaledVector(ew,b*Ht/2));
+    groups.mEsec.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(fr),new THREE.LineBasicMaterial({color:0x8fb0ff,transparent:true,opacity:.6})));
+    label('Cross-section: field fades with depth',o.clone().addScaledVector(ew,S.w0+8).addScaledVector(eu,S.u0+Wd*.8),'#8fb0ff','mEsec',70,50);
+    const A=F.at, r=x=>Math.round(Math.min(100,x))+'%';
+    document.getElementById('eat').innerHTML='Beam F3 '+r(A['Beam F3'])+' · 5-cm site '+r(A['5-cm rule'])+' · RICE DLPFC target '+r(A['RICE DLPFC target'])+'<br>sgACC '+r(A['sgACC'])+' · amygdala '+r(A['Amygdala'])+' (deep values likely overstated)';
+    efSync();
+  }
+
   // figures
   const lsg=entry.distanceTo(sgTip), lam=entry.distanceTo(am);
   const ang=THREE.MathUtils.radToDeg(sgTip.clone().sub(entry).angleTo(am.clone().sub(entry)));
@@ -669,7 +718,8 @@ document.getElementById('L-brain').addEventListener('change',e=>{groups.brain.vi
 // each technology has a master toggle; its components toggle individually beneath it
 const subBoxes=[...document.querySelectorAll('.subs input[data-g]')];
 function syncMaster(m){const bs=subBoxes.filter(b=>b.dataset.m===m),on=bs.filter(b=>b.checked).length,M=document.getElementById('M-'+m);M.checked=on===bs.length;M.indeterminate=on>0&&on<bs.length;}
-function applySubs(){subBoxes.forEach(b=>{groups[b.dataset.g].visible=b.checked});['rice','dbs','tr','tms'].forEach(syncMaster);}
+function applySubs(){subBoxes.forEach(b=>{groups[b.dataset.g].visible=b.checked});['rice','dbs','tr','tms'].forEach(syncMaster);efSync();}
+function efSync(){const efOn=groups.mEmap.visible||groups.mEsec.visible;for(const m of [hemL,hemR])if(m&&m.userData.ef){m.userData.ef.visible=groups.mEmap.visible;m.userData.parc.visible=!rdOn&&!efOn;}const vb=document.querySelector('#views button[data-v=sec]');if(vb)vb.hidden=!groups.mEsec.visible;const el=document.getElementById('eleg');if(el)el.hidden=!(groups.mEmap.visible||groups.mEsec.visible);}
 subBoxes.forEach(b=>b.addEventListener('change',applySubs));
 ['rice','dbs','tr','tms'].forEach(m=>document.getElementById('M-'+m).addEventListener('change',e=>{subBoxes.filter(b=>b.dataset.m===m).forEach(b=>b.checked=e.target.checked);applySubs();}));
 applySubs();
@@ -835,7 +885,8 @@ function buildReadout(D){
 }
 function rdApply(){
   groups.xRead.visible=rdOn;
-  for(const m of [hemL,hemR]){if(!m)continue;m.userData.parc.visible=!rdOn;m.userData.rd.visible=rdOn;}
+  for(const m of [hemL,hemR]){if(!m)continue;m.userData.rd.visible=rdOn;}
+  efSync();
 }
 const grey=new THREE.Color(0x8fa0a7), cUp=new THREE.Color(UP), cDn=new THREE.Color(DN);
 function rdUpdate(now){
