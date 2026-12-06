@@ -99,6 +99,9 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
 .ebar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#fff;border-radius:1px}
 .etk{display:flex;justify-content:space-between;color:#93a3aa;font-variant-numeric:tabular-nums;margin-top:2px}
 .eat{margin-top:6px;color:#b9c6cc}
+.ethr{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:#ffc845;border-radius:2px;box-shadow:0 0 0 1px rgba(13,18,21,.8)}
+.ethrt{margin-top:6px;color:#ffd77a}
+.thr{padding:2px 0 8px}.thr .row{font-size:14px}.thr .row input{accent-color:#e0a23c}.thr b{font-variant-numeric:tabular-nums;font-weight:600;min-width:74px;text-align:right}.thr .tgt{margin-top:4px}
 @media(max-width:600px){.eleg{right:auto;left:10px;bottom:44px;width:160px;font-size:11.5px;padding:6px 8px}.eleg .eat{display:none}}
 .rd h2{display:flex;align-items:center;gap:8px}
 .rd .sub{font-size:13.5px;color:var(--mute);margin:-4px 0 10px;line-height:1.45}
@@ -147,7 +150,7 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
         <button data-v="medial">Medial cut</button>
         <button data-v="sec" hidden>Cross-section</button>
       </div>
-      <div class="eleg" id="eleg" hidden><b>Modelled E-field, % of cortical peak</b><div class="ebar"></div><div class="etk"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><div class="eat" id="eat"></div></div>
+      <div class="eleg" id="eleg" hidden><b>Modelled E-field, % of cortical peak</b><div class="ebar"><i class="ethr" id="ethr" hidden></i></div><div class="etk"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><div class="eat" id="eat"></div><div class="ethrt" id="ethrt" hidden></div></div>
       <div class="card" id="card" hidden><button class="x" id="cardx" aria-label="Close">×</button><div id="cardb"></div></div>
       <svg class="gizmo" id="gizmo" viewBox="-100 -75 200 150" aria-label="Orientation axes"></svg>
       <div class="gcap">Medial and lateral refer to the left hemisphere</div>
@@ -199,6 +202,8 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
             <label class="layer"><input type="checkbox" data-g="mEmap" data-m="tms"><span class="sw" style="--c:linear-gradient(90deg,#1c3a9e 0%,#3d6bff 33%,#8fb0ff 66%,#f5f7ff 100%)"></span>Full E-field on cortex, % of peak (est.)</label>
             <label class="layer"><input type="checkbox" data-g="mEdir" data-m="tms"><span class="sw" style="--c:#dbe6ff"></span>Field direction on cortex</label>
             <label class="layer"><input type="checkbox" data-g="mEsec" data-m="tms"><span class="sw" style="--c:#6f8fff"></span>E-field cross-section under the coil</label>
+            <label class="layer"><input type="checkbox" data-g="mEthr" data-m="tms"><span class="sw" style="--c:#ffc845"></span>Action-potential threshold boundary (est.)</label>
+            <div class="thr" id="thrrow" hidden><div class="row"><span>Dose</span><input type="range" id="thrI" min="80" max="140" step="5" value="120" aria-label="Dose as a percentage of resting motor threshold"><b id="thrV">120% rMT</b></div><p class="tgt" id="thrTxt"></p></div>
           </div>
         </div>
       </div>
@@ -281,6 +286,7 @@ h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;letter
         <li>Uncoloured cortex means no significant change was reported at that moment, or the region was not sampled. Thalamus, putamen and the sgACC were not analysed in the theta and gamma/HFA study, so they are hidden in those views. Hippocampus, amygdala, thalamus and putamen are approximate ellipsoids. The pulse marker uses the Beam F3 coordinate these studies used, MNI (&minus;41.5, 41.1, 33.4), which sits lower and further forward than the F3 scalp-projection point in the TMS layer.</li>
         <li>All of these patients had epilepsy, samples are small, and the sgACC and single-neuron correlations rest on one or two people. Treat the readout as a map of reported findings, not as a prediction for any one patient.</li>
         <li><b>Full E-field.</b> The same coil model, evaluated everywhere rather than thresholded: field strength across both hemispheres as a percentage of the cortical peak, with contour lines at 25, 50 and 75% (the 50% line outlines the half-max patch above). The direction marks show how the induced field runs along the cortex; a biphasic pulse reverses it within each pulse, so they show orientation, not sign. The cross-section is a slice through the target along the line joining the coil's two wings. This primary-field model leaves out the charge that builds up at tissue boundaries, so it likely overstates the field far from the coil; values it gives at sgACC and amygdala (about 9% and 8% of peak) should be read as an upper bound. At the other DLPFC targets the model gives about 78% of peak at Beam F3, 64% at the 5-cm site and 87% at the RICE strip target. The Cross-section button turns the camera to face the slice.</li>
+        <li><b>Action-potential threshold.</b> The amber boundary marks where the modelled field drops below the strength needed to make neurons fire directly from one pulse. It assumes the threshold equals the field at the motor hotspot at resting motor threshold, and that the target gets the same peak field as the motor hotspot at the same machine output. At a dose of X% of motor threshold, cortex then fires directly wherever the field is at least 100/X % of the peak (83% at 120%). Measured thresholds at the motor hotspot are about 50&ndash;70 V/m in one modelling study (<a href="https://doi.org/10.1162/imag_a_00106" target="_blank" rel="noopener">Numssen et al. 2024</a>) and about 100&ndash;120 V/m in another (<a href="https://doi.org/10.1002/hbm.70550" target="_blank" rel="noopener">Kim et al. 2026</a>); expressing the boundary relative to motor threshold avoids choosing between them. In models, the lowest-threshold elements are layer 5 axon terminals in gyral crowns, and activation follows field strength rather than its direction (<a href="https://doi.org/10.1016/j.brs.2019.10.002" target="_blank" rel="noopener">Aberra et al. 2020</a>). DLPFC usually lies deeper below the scalp than the motor hotspot, which would shrink the area shown. Tissue outside the line can still be affected through its connections, which is what the TMS&ndash;iEEG readout shows.</li>
         <li>Rostral middle frontal is split by HCP-MMP (Glasser 2016) area membership, with areas grouped into 8 sets. At fsaverage5 resolution, borders are approximate to within a few millimetres.</li>
       </ul>
     </div>
@@ -463,7 +469,7 @@ const dl=new THREE.DirectionalLight(0xffffff,.8); dl.position.set(-1,1,2); scene
 // circuit lives in a second scene drawn after a depth clear, so it is never hidden by the cortex
 const scene2=new THREE.Scene(); scene2.add(new THREE.AmbientLight(0xffffff,.55)); const dl2=dl.clone(); scene2.add(dl2);
 renderer.autoClear=false;
-const groups={}; ['brain','rTgt','strip','lead','hw','amy','net','dTgt','dLead','dHole','tTgt','tTract','tLead','tHole','m5','mF3','mAC','mCoil','mEcx','mEvol','mEmap','mEdir','mEsec','xRead'].forEach(k=>{groups[k]=new THREE.Group();(k==='brain'?scene:scene2).add(groups[k])});
+const groups={}; ['brain','rTgt','strip','lead','hw','amy','net','dTgt','dLead','dHole','tTgt','tTract','tLead','tHole','m5','mF3','mAC','mCoil','mEcx','mEvol','mEmap','mEdir','mEsec','mEthr','xRead'].forEach(k=>{groups[k]=new THREE.Group();(k==='brain'?scene:scene2).add(groups[k])});
 const labels=[];
 function label(text,pos,color,group,dx,dy){const d=document.createElement('div');d.className='lbl';d.style.setProperty('--c',color);
   const len=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
@@ -499,6 +505,12 @@ const efMat=new THREE.ShaderMaterial({
   vertexShader:'attribute float ef;varying float vE;varying vec3 vN;varying vec3 vV;void main(){vE=ef;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
   fragmentShader:RAMP_GLSL+'uniform float uO;varying float vE;varying vec3 vN;varying vec3 vV;float iso(float e,float lv,float wd){float fw=max(fwidth(e),1e-4);return 1.0-smoothstep(0.0,wd*fw,abs(e-lv));}void main(){if(vE<0.02)discard;float l=abs(dot(normalize(vN),normalize(vV)));vec3 c=ramp(vE)*(0.62+0.45*l);float a=uO*smoothstep(0.05,0.32,vE);float k=max(iso(vE,.25,1.2),iso(vE,.75,1.2))*0.55;float h=iso(vE,.5,2.0);c=mix(c,vec3(1.0),max(k,h));a=max(a,max(k,h)*0.95);gl_FragColor=vec4(c,a);}',
   transparent:true,depthWrite:false,side:THREE.DoubleSide});
+const thrMat=new THREE.ShaderMaterial({
+  uniforms:{uT:{value:1/1.2}},
+  extensions:{derivatives:true},
+  vertexShader:'attribute float ef;varying float vE;void main(){vE=ef;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:'uniform float uT;varying float vE;void main(){float fw=max(fwidth(vE),1e-4);float ln=1.0-smoothstep(0.0,2.6*fw,abs(vE-uT));float fill=vE>=uT?0.22:0.0;if(ln<0.02&&fill==0.0)discard;vec3 c=vec3(1.0,0.784,0.271);gl_FragColor=vec4(mix(c*0.95,c,ln),max(fill,ln));}',
+  transparent:true,depthWrite:false,side:THREE.DoubleSide});
 function ramp(x){const S=[[0,[.110,.227,.620]],[.33,[.239,.420,1]],[.66,[.561,.690,1]],[1,[.961,.969,1]]];for(let i=1;i<S.length;i++)if(x<=S[i][0]||i===S.length-1){const t=Math.max(0,Math.min(1,(x-S[i-1][0])/(S[i][0]-S[i-1][0])));return S[i-1][1].map((a,j)=>a+(S[i][1][j]-a)*t)}}
 
 function hemi(h){
@@ -529,7 +541,7 @@ const enabled={dk:[],yeo:[]}, FL={dk:{},yeo:{}};
 getJSON('brain.json').then(D=>{
   load.remove();
   const P=D.pts, entry=V(P.entry), sg=V(P.sg), sgTip=V(P.sgTip), am=V(P.am), dlp=V(P.dlpfc), nrm=V(P.dlpfcN);
-  const mk=(h,key)=>{const g=hemi(h),G=new THREE.Group();const a=new THREE.Mesh(g,glass),b=new THREE.Mesh(g,preMat),c=new THREE.Mesh(g,parcMat),d=new THREE.Mesh(g,rdMat),e=new THREE.Mesh(g,efMat);a.renderOrder=1;c.renderOrder=3;d.renderOrder=4;e.renderOrder=5;d.visible=false;e.visible=false;G.add(b,a,c,d,e);G.userData={h:key,g,parc:c,rd:d,ef:e};return G};
+  const mk=(h,key)=>{const g=hemi(h),G=new THREE.Group();const a=new THREE.Mesh(g,glass),b=new THREE.Mesh(g,preMat),c=new THREE.Mesh(g,parcMat),d=new THREE.Mesh(g,rdMat),e=new THREE.Mesh(g,efMat),t=new THREE.Mesh(g,thrMat);a.renderOrder=1;c.renderOrder=3;d.renderOrder=4;e.renderOrder=5;t.renderOrder=6;d.visible=false;e.visible=false;t.visible=false;G.add(b,a,c,d,e,t);G.userData={h:key,g,parc:c,rd:d,ef:e,thr:t};return G};
   hemL=mk(D.L,'L'); hemR=mk(D.R,'R');
   PARC=D.parc;
   for(const k of ['dk','yeo']){enabled[k]=PARC[k].names.map(()=>true);FL[k].L=faceLabels(D.L.f,PARC[k].L);FL[k].R=faceLabels(D.R.f,PARC[k].R);}
@@ -664,10 +676,14 @@ getJSON('brain.json').then(D=>{
     groups.mEdir.add(im);
     // cross-section through the target, spanned by the wing axis and the coil normal; blank outside the brain
     const S=F.sec, data=new Uint8Array(S.nu*S.nw*4);
+    secPaint=()=>{data.fill(0);const T=thrLevel(),showT=groups.mEthr.visible&&T<=1;
     const crosses=(i,L)=>{const x=S.v[i]/255;if(S.v[i]<0)return false;const iu=i%S.nu;for(const j of [iu+1<S.nu?i+1:-1,i+S.nu<S.v.length?i+S.nu:-1]){if(j<0||S.v[j]<0)continue;if((x-L)*(S.v[j]/255-L)<=0&&x!==S.v[j]/255)return true;}return false;};
     for(let i=0;i<S.v.length;i++){const x=S.v[i];if(x<0)continue;const v=x/255,c=ramp(v),h=crosses(i,.5),q=!h&&crosses(i,.25);const sm=Math.max(0,Math.min(1,(v-.04)/.4));
-      data[4*i]=h||q?255:c[0]*255;data[4*i+1]=h||q?255:c[1]*255;data[4*i+2]=h||q?255:c[2]*255;data[4*i+3]=255*(h?1:q?.6:.34+.62*sm*sm*(3-2*sm));}
-    const tex=new THREE.DataTexture(data,S.nu,S.nw,THREE.RGBAFormat); tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.LinearFilter; tex.needsUpdate=true;
+      data[4*i]=h||q?255:c[0]*255;data[4*i+1]=h||q?255:c[1]*255;data[4*i+2]=h||q?255:c[2]*255;data[4*i+3]=255*(h?1:q?.6:.34+.62*sm*sm*(3-2*sm));
+      if(showT&&crosses(i,T)){data[4*i]=255;data[4*i+1]=200;data[4*i+2]=69;data[4*i+3]=255;}}
+    if(tex)tex.needsUpdate=true;};
+    let tex=null; secPaint();
+    tex=new THREE.DataTexture(data,S.nu,S.nw,THREE.RGBAFormat); tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.LinearFilter; tex.needsUpdate=true;
     const Wd=(S.nu-1)*S.step, Ht=(S.nw-1)*S.step, eu=V(S.eu), ew=V(S.ew), o=V(S.o);
     { const nrm=new THREE.Vector3().crossVectors(eu,ew).normalize(); if(nrm.dot(new THREE.Vector3(-1,1,.3))<0)nrm.negate(); views.sec={d:[nrm.x,nrm.y,nrm.z],r:true}; }
     const pl=new THREE.Mesh(new THREE.PlaneGeometry(Wd,Ht),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));
@@ -676,9 +692,15 @@ getJSON('brain.json').then(D=>{
     const fr=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([a,b])=>ctr.clone().addScaledVector(eu,a*Wd/2).addScaledVector(ew,b*Ht/2));
     groups.mEsec.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(fr),new THREE.LineBasicMaterial({color:0x8fb0ff,transparent:true,opacity:.6})));
     label('Cross-section: field fades with depth',o.clone().addScaledVector(ew,S.w0+8).addScaledVector(eu,S.u0+Wd*.8),'#8fb0ff','mEsec',70,50);
+    { const v=D.L.v,f=D.L.f,vals=F.L,nf=f.length/3; thrFace={min:new Float32Array(nf),ar:new Float32Array(nf)};
+      for(let i=0;i<nf;i++){const a=3*f[3*i],b=3*f[3*i+1],c=3*f[3*i+2];thrFace.min[i]=Math.min(vals[f[3*i]],vals[f[3*i+1]],vals[f[3*i+2]])/1000;
+        const ux=v[b]-v[a],uy=v[b+1]-v[a+1],uz=v[b+2]-v[a+2],wx=v[c]-v[a],wy=v[c+1]-v[a+1],wz=v[c+2]-v[a+2];
+        thrFace.ar[i]=.5*Math.hypot(uy*wz-uz*wy,uz*wx-ux*wz,ux*wy-uy*wx);} }
+    const tp=V(D.pts.tms.find(x=>x.fam==='mAC').p);
+    label('Fires directly',tp,'#ffc845','mEthr',70,-60); thrLabel=labels[labels.length-1];
     const A=F.at, r=x=>Math.round(Math.min(100,x))+'%';
     document.getElementById('eat').innerHTML='Beam F3 '+r(A['Beam F3'])+' · 5-cm site '+r(A['5-cm rule'])+' · RICE DLPFC target '+r(A['RICE DLPFC target'])+'<br>sgACC '+r(A['sgACC'])+' · amygdala '+r(A['Amygdala'])+' (deep values likely overstated)';
-    efSync();
+    efSync(); thrUpdate();
   }
 
   // figures
@@ -718,8 +740,24 @@ document.getElementById('L-brain').addEventListener('change',e=>{groups.brain.vi
 // each technology has a master toggle; its components toggle individually beneath it
 const subBoxes=[...document.querySelectorAll('.subs input[data-g]')];
 function syncMaster(m){const bs=subBoxes.filter(b=>b.dataset.m===m),on=bs.filter(b=>b.checked).length,M=document.getElementById('M-'+m);M.checked=on===bs.length;M.indeterminate=on>0&&on<bs.length;}
+function thrUpdate(){
+  const I=+document.getElementById('thrI').value, T=100/I, on=groups.mEthr.visible;
+  document.getElementById('thrV').textContent=I+'% rMT';
+  thrMat.uniforms.uT.value=Math.min(T,1.5);
+  let area=0; if(thrFace)for(let i=0;i<thrFace.min.length;i++)if(thrFace.min[i]>=T)area+=thrFace.ar[i];
+  const cm=(area/100), cmT=cm>=10?cm.toFixed(0):cm.toFixed(1), none=T>1||cm<0.05;
+  const msg=T>1?'At '+I+'% of motor threshold, no cortex reaches the firing threshold in this model.':none?'At '+I+'% of motor threshold, only the very peak touches the firing threshold.':'Inside the amber line the field is above the firing threshold, '+Math.round(T*100)+'% of the peak at '+I+'% rMT: about '+cmT+' cm² of cortex.';
+  document.getElementById('thrTxt').textContent=msg;
+  const m=document.getElementById('ethr'),t=document.getElementById('ethrt');
+  m.hidden=!on||T>1; m.style.left=Math.min(100,T*100)+'%';
+  t.hidden=!on; t.textContent=T>1?'No direct firing at '+I+'% rMT':'Amber line: firing threshold at '+I+'% rMT ('+Math.round(T*100)+'% of peak)';
+  if(thrLabel)thrLabel.sp.textContent=none?'No direct firing at '+I+'% rMT':'Fires directly: ~'+cmT+' cm² at '+I+'% rMT';
+}
+document.getElementById('thrI').addEventListener('input',()=>{thrUpdate();if(secPaint)secPaint();});
 function applySubs(){subBoxes.forEach(b=>{groups[b.dataset.g].visible=b.checked});['rice','dbs','tr','tms'].forEach(syncMaster);efSync();}
-function efSync(){const efOn=groups.mEmap.visible||groups.mEsec.visible;for(const m of [hemL,hemR])if(m&&m.userData.ef){m.userData.ef.visible=groups.mEmap.visible;m.userData.parc.visible=!rdOn&&!efOn;}const vb=document.querySelector('#views button[data-v=sec]');if(vb)vb.hidden=!groups.mEsec.visible;const el=document.getElementById('eleg');if(el)el.hidden=!(groups.mEmap.visible||groups.mEsec.visible);}
+let secPaint=null, thrFace=null, thrLabel=null;
+function thrLevel(){return 100/(+document.getElementById('thrI').value)}
+function efSync(){const efOn=groups.mEmap.visible||groups.mEsec.visible||groups.mEthr.visible;for(const m of [hemL,hemR])if(m&&m.userData.ef){m.userData.ef.visible=groups.mEmap.visible;m.userData.thr.visible=groups.mEthr.visible;m.userData.parc.visible=!rdOn&&!efOn;}document.getElementById('thrrow').hidden=!groups.mEthr.visible;if(secPaint)secPaint();thrUpdate();const vb=document.querySelector('#views button[data-v=sec]');if(vb)vb.hidden=!groups.mEsec.visible;const el=document.getElementById('eleg');if(el)el.hidden=!(groups.mEmap.visible||groups.mEsec.visible||groups.mEthr.visible);}
 subBoxes.forEach(b=>b.addEventListener('change',applySubs));
 ['rice','dbs','tr','tms'].forEach(m=>document.getElementById('M-'+m).addEventListener('change',e=>{subBoxes.filter(b=>b.dataset.m===m).forEach(b=>b.checked=e.target.checked);applySubs();}));
 applySubs();
